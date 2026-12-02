@@ -44,6 +44,8 @@ namespace Rendering {
     private:
         std::vector<OGLPipeline> pipelines;
 
+        GLenum MapFillMode(FillMode fillMode);
+
         GLenum MapRenderFace(RenderFace face);
 
         GLuint MapVertexFormat(const VertexFormat format) {

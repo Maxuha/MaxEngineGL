@@ -22,6 +22,7 @@ struct ShaderDesc {
     std::vector<Rendering::ResourceSetLayoutDesc> resourceSetLayouts;
     Rendering::RenderFace RenderFace = Rendering::RenderFace::Front;
     bool IsDepthOnly = false;
+    Rendering::FillMode FillMode = Rendering::FillMode::Solid;
 };
 
 class Shader : public IShader {

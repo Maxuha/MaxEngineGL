@@ -34,7 +34,7 @@ public:
 
     std::vector<MeshRenderer *> GetRenderableMeshes();
 
-    std::vector<Rendering::DrawCall> GetDrawCalls();
+    std::vector<Rendering::DrawCall> GetDrawCalls(const Matrix4x4 &mat);
 
     std::vector<Light *> GetLights();
 

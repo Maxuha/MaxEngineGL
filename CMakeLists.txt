@@ -214,8 +214,6 @@ add_executable(MaxEngine main.cpp include/glad.c
         src/renderer/vulkan/VulkanSurface.h
         src/renderer/vulkan/VulkanSwapChain.cpp
         src/renderer/vulkan/VulkanSwapChain.h
-        src/renderer/vulkan/VulkanRenderPassManager.cpp
-        src/renderer/vulkan/VulkanRenderPassManager.h
         src/renderer/vulkan/pipeline/VulkanPipelineManager.cpp
         src/renderer/vulkan/pipeline/VulkanPipelineManager.h
         src/renderer/vulkan/shaders/VulkanShaderManager.cpp
@@ -287,16 +285,14 @@ add_executable(MaxEngine main.cpp include/glad.c
         src/renderer/vulkan/commandbuffer/VulkanCommandBufferi.cpp
         src/renderer/vulkan/commandbuffer/VulkanCommandBufferi.h
         src/renderer/domain/buffer/BufferHandle.h
-        src/gameObject/primitives/Plane.cpp
         src/gameObject/primitives/Plane.h
+        src/gameObject/primitives/Plane.cpp
         src/math/Quaternion.cpp
         src/math/Quaternion.h
-        src/renderer/gl/OGlCubeMapManager.cpp
-        src/renderer/gl/OGlCubeMapManager.h
-        src/renderer/domain/Cubemap.cpp
-        src/renderer/domain/Cubemap.h
         src/gameObject/primitives/Sphere.cpp
         src/gameObject/primitives/Sphere.h
+        src/math/PlaneM.h
+        src/math/PlaneM.h
 )
 
 target_include_directories(MaxEngine PRIVATE

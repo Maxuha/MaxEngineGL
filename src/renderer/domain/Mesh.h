@@ -8,6 +8,8 @@
 
 #include <string>
 #include <../src/utils/Hash.cpp>
+
+#include "../../math/AABB.h"
 #include "../../math/Vertex.h"
 #include "../domain/buffer/BufferHandle.h"
 
@@ -67,6 +69,8 @@ public:
     size_t Size;
     Vector3 center{};
     Vector3 position{};
+
+    AABB aabb;
 
     size_t GetIndexCount() const;
     MeshId GetId() const;

@@ -10,7 +10,7 @@
 Camera::Camera(const float fov, const float zNear, const float zFar, const float aspectRatio) : fov(fov), zNear(zNear),
                                                                                               zFar(zFar),
                                                                                               aspectRatio(aspectRatio) {
-    projection = GetTransform()->Perspective(fov, aspectRatio, zNear, zFar);
+    projection = Matrix4x4::Perspective(fov, aspectRatio, zNear, zFar);
 
     handle = DIContainer::GetInstance().Get<Rendering::IRenderer>()->CreateCamera(fov, zNear, zFar, aspectRatio)->handle;
 }

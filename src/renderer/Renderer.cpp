@@ -344,6 +344,7 @@ namespace Rendering {
 
         const RenderFace renderFace = shaderDesc.RenderFace;
         const bool isDepthOnly = shaderDesc.IsDepthOnly;
+        const FillMode fillMode = shaderDesc.FillMode;
 
         auto colorFormat = TextureFormat::UNDEFINED;
 
@@ -357,6 +358,7 @@ namespace Rendering {
         pipelineStateDesc.DepthFormat = depthFormat;
         pipelineStateDesc.ColorFormat = colorFormat;
         pipelineStateDesc.RasterizerState.renderFace = renderFace;
+        pipelineStateDesc.RasterizerState.fillMode = fillMode;
 
         const auto it = std::ranges::find_if(shaderDesc.resourceSetLayouts, [](const ResourceSetLayoutDesc &u) {
             return u.set_index == 2;
@@ -375,6 +377,39 @@ namespace Rendering {
 
     Mesh *Renderer::CreateMesh(const std::vector<Vertex> &vertices, const std::vector<uint16_t> &indices) {
         MeshBuffer meshBuffer;
+
+        Vector3 min = vertices[0].position;
+        Vector3 max = vertices[0].position;
+        for (const auto& vertex : vertices) {
+            min.x = std::min(min.x, vertex.position.x);
+            min.y = std::min(min.y, vertex.position.y);
+            min.z = std::min(min.z, vertex.position.z);
+            max.x = std::max(max.x, vertex.position.x);
+            max.y = std::max(max.y, vertex.position.y);
+            max.z = std::max(max.z, vertex.position.z);
+        }
+
+        // std::cout << "min: " << min << std::endl;
+        // std::cout << "max: " << max << std::endl;
+
+        AABB aabb;
+        aabb.min = min;
+        aabb.max = max;
+        if (min.x == max.x) {
+            aabb.min.x -= 0.001f;
+            aabb.max.x += 0.001f;
+        }
+        if (min.y == max.y) {
+            aabb.min.y -= 0.001f;
+            aabb.max.y += 0.001f;
+        }
+        if (min.z == max.z) {
+            aabb.min.z -= 0.001f;
+            aabb.max.z += 0.001f;
+        }
+
+        aabb.center = (aabb.min + aabb.max) * 0.5f;
+        aabb.extents = (aabb.max - aabb.min) * 0.5f;
 
         meshBuffer.vertexData = malloc(vertices.size() * sizeof(Vertex));
         meshBuffer.indexData = malloc(indices.size() * sizeof(uint16_t));
@@ -400,6 +435,8 @@ namespace Rendering {
         staticMeshes.currentIndexOffset += indices.size() * sizeof(uint16_t);
 
         const auto mesh = new Mesh(vertices, indices);
+
+        mesh->aabb = aabb;
         mesh->vertexBuffer = staticMeshes.vertexBuffer;
         mesh->indexBuffer = staticMeshes.indexBuffer;
         mesh->indexMesh = indexMesh++;
@@ -470,33 +507,15 @@ namespace Rendering {
         activeCamera = &camera;
     }
 
+    float angle = 0;
+
     void Renderer::Render(Scene &scene) {
         const auto cmd = renderDevice->AllocateCommandBuffer(CommandBufferType::Graphics);
 
         cmd->Begin();
 
-        std::vector<DrawCall> drawCalls = scene.GetDrawCalls();
+        std::vector<DrawCall> drawCalls;
         const std::vector<Light *> lights = scene.GetLights();
-        std::unordered_map<Material *, DrawCall> _materialsGrouped;
-
-        for (const auto drawCall: drawCalls) {
-            ModelBuffer modelBuffer;
-            modelBuffer.model = drawCall.transform->GetWorldMatrix();
-            renderDevice->UpdateBuffer(this->modelBuffer, &modelBuffer, drawCall._mesh->indexMesh * sizeof(ModelBuffer),
-                                       sizeof(ModelBuffer));
-            _materialsGrouped.emplace(drawCall.material, drawCall);
-        }
-
-        auto _materials = std::views::keys(_materialsGrouped);
-        std::vector keys(_materials.begin(), _materials.end());
-
-        for (const auto material: keys) {
-            if (material->IsDirty()) {
-                cmd->UpdateBuffer(materials[material->GetId().Id].ubo, material->GetBufferData().data(), 0,
-                                  material->GetBufferData().size());
-                material->ClearDirty();
-            }
-        }
 
         for (const auto light: lights) {
             const uint32_t index = this->lights[light->GetHandle().id].index;
@@ -563,6 +582,11 @@ namespace Rendering {
 
         // Shadow pass
 
+        Matrix4x4 lightVP = lights[1]->GetGameObject()->GetTransform()->Othographic(
+            -50.0f, 50.0f, -50.0f, 50.0f, 0.1f, 100.0f) * lights[1]->GetGameObject()->GetTransform()->LookAt();
+
+        drawCalls = scene.GetDrawCalls(lightVP);
+
         CameraBuffer cameraBuffer;
         cameraBuffer.view = lights[1]->GetGameObject()->GetTransform()->LookAt();
         cameraBuffer.proj = lights[1]->GetGameObject()->GetTransform()->Othographic(
@@ -589,7 +613,38 @@ namespace Rendering {
 
         cmd->EndRenderPass();
 
-        // raster pass
+        // Raster pass
+
+        Matrix4x4 cameraVP = activeCamera->GetProjection() * activeCamera->GetTransform()->LookAt();
+        // Matrix4x4 projection = activeCamera->GetProjection();
+        // Matrix4x4 v = drawCalls[drawCalls.size()-1].transform->LookAt();
+        // cameraVP = projection * v;
+
+        drawCalls = scene.GetDrawCalls(cameraVP);
+        std::unordered_map<Material *, DrawCall> _materialsGrouped;
+
+        std::cout << "DrawCalls: " << drawCalls.size() << std::endl;
+
+        for (const auto drawCall: drawCalls) {
+            ModelBuffer modelBuffer;
+            modelBuffer.model = drawCall.transform->GetWorldMatrix();
+            renderDevice->UpdateBuffer(this->modelBuffer, &modelBuffer, drawCall._mesh->indexMesh * sizeof(ModelBuffer),
+                                       sizeof(ModelBuffer));
+            // cmd->UploadBufferData(this->modelBuffer, &modelBuffer, drawCall._mesh->indexMesh * sizeof(ModelBuffer),
+            //                            sizeof(ModelBuffer));
+            _materialsGrouped.emplace(drawCall.material, drawCall);
+        }
+
+        auto _materials = std::views::keys(_materialsGrouped);
+        std::vector keys(_materials.begin(), _materials.end());
+
+        for (const auto material: keys) {
+            if (material->IsDirty()) {
+                cmd->UploadBufferData(materials[material->GetId().Id].ubo, material->GetBufferData().data(), 0,
+                                  material->GetBufferData().size());
+                material->ClearDirty();
+            }
+        }
 
         cameraBuffer.view = activeCamera->GetTransform()->LookAt();
         cameraBuffer.proj = activeCamera->GetProjection();

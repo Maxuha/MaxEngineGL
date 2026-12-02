@@ -15,7 +15,7 @@
 namespace Rendering {
 
     enum class RenderFace { Front, Back, Both };
-    enum class FillMode { Solid, Wireframe };
+    enum class FillMode { Solid, Wireframe, Point };
     enum class FrontFace { Clockwise, CounterClockwise };
     enum class BlendMode { Opaque, AlphaBlend, Additive };
 
@@ -106,6 +106,7 @@ namespace Rendering {
         Rect Viewport{};
         TextureFormat ColorFormat = TextureFormat::SRGBA;
         TextureFormat DepthFormat = TextureFormat::DEPTH;
+        FillMode fillMode = FillMode::Solid;
     };
 
     struct MaterialDesc {

@@ -69,7 +69,7 @@ namespace Rendering {
         pipeline.cullEnable = pipelineStateDesc.RasterizerState.renderFace == RenderFace::Back || pipelineStateDesc.RasterizerState.renderFace == RenderFace::Front;
         pipeline.program = program;
         pipeline.cullMode = MapRenderFace(pipelineStateDesc.RasterizerState.renderFace);
-        pipeline.fillMode = GL_FILL;
+        pipeline.fillMode = MapFillMode(pipelineStateDesc.RasterizerState.fillMode);
         pipeline.depthTestEnable = pipelineStateDesc.DepthStencilState.depthTestEnable ? GL_TRUE : GL_FALSE;
         pipeline.depthWriteEnable = pipelineStateDesc.DepthStencilState.depthWriteEnable ? GL_TRUE : GL_FALSE;
         pipeline.depthCompareFunc = MapDepthCompareOp(pipelineStateDesc.DepthCompareOp);
@@ -83,6 +83,16 @@ namespace Rendering {
 
     OGLPipeline OGLPipelineManager::GetPipeline(const PipelineHandle &pipelineHandle) const {
         return pipelines[pipelineHandle.Id];
+    }
+
+    GLenum OGLPipelineManager::MapFillMode(const FillMode fillMode) {
+        switch (fillMode) {
+            case FillMode::Solid: return GL_FILL;
+            case FillMode::Wireframe: return GL_LINE;
+            case FillMode::Point: return GL_POINTS;
+            default: return GL_FILL;
+        }
+        return GL_NONE;
     }
 
     GLenum OGLPipelineManager::MapRenderFace(const RenderFace face) {

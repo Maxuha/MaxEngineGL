@@ -102,14 +102,6 @@ void Rendering::CommandBuffer::PushConstants(const std::string &key, const uint3
     cmd->value = value;
 }
 
-void Rendering::CommandBuffer::UpdateBuffer(const BufferHandle buffer, const void *data, const int offset, const int size) {
-    auto *cmd = allocateCommand<GLCommand_UpdateBuffer>(GLCommandType::UpdateBuffer);
-    cmd->buffer = buffer;
-    cmd->offset = offset;
-    cmd->size = size;
-    cmd->data = data;
-}
-
 void Rendering::CommandBuffer::UploadBufferData(const BufferHandle buffer, const void *data, const int offset, const int size, const bool isStatic) {
     auto *cmd = allocateCommand<GLCommand_UploadBufferData>(GLCommandType::UploadBufferData);
 

@@ -3,6 +3,9 @@
 //
 
 #include "OGLInstance.h"
+
+#include <iostream>
+
 #include "../src/IWindow.h"
 #include "GLFW/glfw3.h"
 

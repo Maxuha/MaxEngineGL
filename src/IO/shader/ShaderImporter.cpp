@@ -36,6 +36,13 @@ Shader* ShaderImporter::Import(const std::string &shaderName, const std::unorder
         desc.IsDepthOnly = isDepthOnly == "true";
     }
 
+    if (params.contains("fillMode")) {
+        const std::string fillMode = params.at("fillMode");
+        if (fillMode == "solid") desc.FillMode = Rendering::FillMode::Solid;
+        if (fillMode == "wireframe") desc.FillMode = Rendering::FillMode::Wireframe;
+        if (fillMode == "point") desc.FillMode = Rendering::FillMode::Point;
+    }
+
     // if (params.contains("depthCompareOp")) {
     //     const std::string depthCompareOp = params.at("depthCompareOp");
     //     desc. = Rendering::CompareOp::Less;

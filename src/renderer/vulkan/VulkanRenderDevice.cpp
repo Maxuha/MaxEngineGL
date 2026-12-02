@@ -501,25 +501,6 @@ namespace Rendering {
                     secondaryCommandBuffer.BindPipeline(vkPipeline);
                     break;
                 }
-                case GLCommandType::UpdateBuffer: {
-                    const auto *cmd = reinterpret_cast<GLCommand_UpdateBuffer *>(&commands[readOffset]);
-                    readOffset += sizeof(GLCommand_UpdateBuffer);
-
-                    auto bufferHandle = cmd->buffer;
-                    auto data = cmd->data;
-                    auto offset = cmd->offset;
-                    auto size = cmd->size;
-
-                    const uint32_t currentFrame = frameManager->GetCurrentIndexFrame();
-                    const VulkanDynamicBuffer &vulkanVertexBuffer = dynamicBuffers[bufferHandle.Id];
-                    for (auto i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-                        if (currentFrame == i) continue;
-
-                        const auto srcMemory = static_cast<uint8_t *>(vulkanVertexBuffer.mappedPointers[i]);
-                        memcpy(srcMemory + offset, data, size);
-                    }
-                    break;
-                }
                 case GLCommandType::BindVertexBuffer: {
                     const auto *cmd = reinterpret_cast<GLCommand_BindBuffer *>(&commands[readOffset]);
                     readOffset += sizeof(GLCommand_BindBuffer);

@@ -5,7 +5,6 @@
 #ifndef MAXENGINE_VECTOR_H
 #define MAXENGINE_VECTOR_H
 
-class Vector4;
 
 class Vector3 {
 public:
@@ -49,9 +48,15 @@ public:
 
     friend std::ostream & operator<<(std::ostream &os, const Vector3 &vector);
 
-    float Length(const Vector3 &v) const;
+    float Length() const;
 
     Vector3 Normalize();
+
+    bool operator<(const Vector3 & min) const;
+
+    bool operator>(const Vector3 & min) const;
+
+    int operator+(float distance) const;
 
     static Vector3 CrossProduct(const Vector3 &a, const Vector3 &b);
 

@@ -95,13 +95,6 @@ namespace Rendering {
         uint32_t value{};
     };
 
-    struct GLCommand_UpdateBuffer {
-        BufferHandle buffer;
-        size_t offset;
-        size_t size;
-        const void *data;
-    };
-
     struct GLCommand_UploadBufferData {
         BufferHandle buffer;
         size_t offset;
@@ -150,8 +143,6 @@ namespace Rendering {
         void PushConstants(uint32_t key, Matrix4x4 mat);
 
         void PushConstants(const std::string &key, uint32_t value);
-
-        void UpdateBuffer(BufferHandle buffer, const void *data, int offset, int size);
 
         void UploadBufferData(BufferHandle buffer, const void *data, int offset, int size, bool isStatic = false);
 

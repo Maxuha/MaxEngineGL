@@ -29,6 +29,10 @@ Vector4 Matrix4x4::GetColumn(const int column) const {
     return Vector4(m[column][0], m[column][1], m[column][2], m[column][3]);
 }
 
+Vector4 Matrix4x4::GetRow(const int row) const {
+    return Vector4(m[0][row], m[1][row], m[2][row], m[3][row]);
+}
+
 Vector4 Matrix4x4::operator[](const unsigned int column) const {
     return Vector4(m[column][0], m[column][1], m[column][2], m[column][3]);
 }
@@ -176,6 +180,31 @@ float Matrix4x4::Determinant() const {
         sign = -sign;
     }
     return det;
+}
+
+std::array<PlaneM, 6> Matrix4x4::GetPlanes() const {
+    std::array<PlaneM, 6> planes;
+
+    const Vector4 oX = GetRow(0);
+    const Vector4 oY = GetRow(1);
+    const Vector4 oZ = GetRow(2);
+    const Vector4 oW = GetRow(3);
+
+    Vector4 rawPlanes[6];
+    rawPlanes[0] = oW + oX; // Left
+    rawPlanes[1] = oW - oX; // Right
+    rawPlanes[2] = oW + oY; // Bottom
+    rawPlanes[3] = oW - oY; // Top
+    rawPlanes[4] = oZ; // Near
+    rawPlanes[5] = oW - oZ; // Far
+
+    for (int i = 0; i < 6; i++) {
+        planes[i].normal = Vector3(rawPlanes[i].x, rawPlanes[i].y, rawPlanes[i].z);
+        planes[i].distance = rawPlanes[i].w;
+        planes[i].Normalize();
+    }
+
+    return planes;
 }
 
 Matrix4x4 Matrix4x4::LookAt(const Vector3 eye, const Vector3 target, const Vector3 up) {

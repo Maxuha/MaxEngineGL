@@ -3,7 +3,6 @@
 //
 
 #include <cmath>
-#include "Vector4.h"
 
 Vector3::Vector3() {
     x = 0.0f;
@@ -90,19 +89,31 @@ std::ostream & operator<<(std::ostream &os, const Vector3 &vector) {
     return os;
 }
 
-float Vector3::Length(const Vector3 &v) const {
+float Vector3::Length() const {
     return std::sqrt(x * x + y * y + z * z);
 }
 
 Vector3 Vector3::Normalize() {
     // if length == 0, vector can't be normalized
-    if (const float length = Length(*this); length != 0.0f) {
+    if (const float length = Length(); length != 0.0f) {
         x /= length;
         y /= length;
         z /= length;
     }
 
     return *this;
+}
+
+bool Vector3::operator<(const Vector3 &min) const {
+    return x < min.x && y < min.y && z < min.z;
+}
+
+bool Vector3::operator>(const Vector3 &min) const {
+    return x > min.x && y > min.y && z > min.z;
+}
+
+int Vector3::operator+(const float distance) const {
+    return static_cast<int>(x + distance);
 }
 
 Vector3 Vector3::CrossProduct(const Vector3 &a, const Vector3 &b) {

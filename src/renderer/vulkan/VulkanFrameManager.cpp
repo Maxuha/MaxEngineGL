@@ -4,12 +4,14 @@
 
 #include "VulkanFrameManager.h"
 
+#include "VulkanLogicalDevice.h"
+
 namespace Rendering {
     VulkanFrameManager::~VulkanFrameManager() {
     }
 
-    VulkanFrameManager::VulkanFrameManager(ILogicalDevice &device, VulkanSwapChain &swapchain, const uint32_t frameCount)
-        : device(static_cast<VulkanLogicalDevice *>(&device)),
+    VulkanFrameManager::VulkanFrameManager(VulkanLogicalDevice &device, VulkanSwapChain &swapchain, const uint32_t frameCount)
+        : device(&device),
           swapchain(&swapchain) {
         frames.reserve(frameCount);
 

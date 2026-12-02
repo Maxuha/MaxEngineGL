@@ -23,7 +23,7 @@ namespace Rendering {
     public:
         ~VulkanFrameManager();
 
-        VulkanFrameManager(ILogicalDevice &device, VulkanSwapChain &swapchain, uint32_t frameCount);
+        VulkanFrameManager(VulkanLogicalDevice &device, VulkanSwapChain &swapchain, uint32_t frameCount);
 
         void CreateFrame();
 

@@ -20,6 +20,18 @@ public:
     static float DotProduct(const Vector4 &v1, const Vector4 &v2);
 
     Vector4 operator*(const float value) const;
+
+    Vector4 operator+(const Vector4 & vector4) const;
+
+    Vector4 operator-(const Vector4 & vector4) const;
+
+    Vector4 operator/(float k) const;
+
+    friend std::ostream & operator<<(std::ostream &os, const Vector4 &vector);
+
+    float Length();
+
+    Vector4 Normalize();
 };
 
 

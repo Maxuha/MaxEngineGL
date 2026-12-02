@@ -142,7 +142,7 @@ namespace Rendering {
     OGLRenderDevice::~OGLRenderDevice() = default;
 
     CommandBuffer *OGLRenderDevice::AllocateCommandBuffer(const CommandBufferType type) {
-        return new CommandBuffer(9048 * 1024, type);
+        return new CommandBuffer(1024 * 1024, type);
     }
 
     void OGLRenderDevice::CreateVao(const VertexLayout layout) {
@@ -264,8 +264,6 @@ namespace Rendering {
 
         _graphicsShaders.push_back(shader);
 
-        const auto shaderHandle = ShaderHandle{.Id = static_cast<uint32_t>(_graphicsShaders.size() - 1)};
-
         return pipelineManager->CreatePipeline(shader, pipelineStateDesc);
     }
 
@@ -358,6 +356,7 @@ namespace Rendering {
                       if (!colorAttachment.value().renderCubeMap.has_value()) {
                             glClearNamedFramebufferfv(activeFBO, GL_COLOR, 0, rgba);
                       }
+                        glClearColor(clearColor.r, clearColor.g, clearColor.b, clearColor.a);
                     }
 
                     if (depthAttachment.has_value()) {
@@ -399,6 +398,7 @@ namespace Rendering {
                     glDepthMask(pipeline.depthWriteEnable);
                     glDepthFunc(pipeline.depthCompareFunc);
                     glCullFace(pipeline.cullMode);
+                    glPolygonMode(GL_FRONT_AND_BACK, pipeline.fillMode);
                     break;
                 }
 
@@ -424,22 +424,6 @@ namespace Rendering {
                     const auto &buffer = bufferManager->GetBuffer(cmd->buffer);
 
                     glVertexArrayElementBuffer(1, buffer.glId);
-                    break;
-                }
-
-                case GLCommandType::UpdateBuffer: {
-                    const auto *cmd = reinterpret_cast<GLCommand_UpdateBuffer *>(&commands[readOffset]);
-                    readOffset += sizeof(GLCommand_UpdateBuffer);
-
-                    const auto bufferHandle = cmd->buffer;
-                    const auto data = cmd->data;
-                    const auto offset = cmd->offset;
-                    const auto size = cmd->size;
-
-                    OGLBuffer &buffer = bufferManager->GetBuffer(bufferHandle);
-
-                    glNamedBufferSubData(buffer.glId, static_cast<GLintptr>(offset),
-                                         static_cast<GLsizeiptr>(size), data);
                     break;
                 }
 
@@ -506,18 +490,6 @@ namespace Rendering {
 
                     glBindVertexArray(1);
 
-                    // glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(cmd->indexCount), GL_UNSIGNED_SHORT, nullptr);
-
-                    // glDrawElementsInstancedBaseInstance(
-                    //     GL_TRIANGLES,
-                    //     cmd->indexCount,
-                    //     GL_UNSIGNED_SHORT,
-                    //     nullptr,
-                    //     1,
-                    //     cmd->indexMesh
-                    // );
-
-                    //should be system uint16_t
                     uintptr_t byteOffset = static_cast<uintptr_t>(firstIndex) * sizeof(uint16_t);
                     auto glIndicesPointer = reinterpret_cast<void*>(byteOffset);
 
@@ -543,6 +515,8 @@ namespace Rendering {
                     auto data = cmd->data;
                     auto size = static_cast<GLsizeiptr>(cmd->size);
                     auto offset = static_cast<GLintptr>(cmd->offset);
+
+                    // bufferManager->UpdateUniformBuffer(bufferHandle, data, offset, size);
 
                     OGLBuffer &buffer = bufferManager->GetBuffer(bufferHandle);
 

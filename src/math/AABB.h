@@ -8,6 +8,7 @@
 
 #include "Vector3.h"
 #include "../math/Vertex.h"
+#include "PlaneM.h"
 
 class AABB {
 public:
@@ -18,7 +19,11 @@ public:
 
     Vector3 min{}, max{};
 
+    Vector3 center;
+    Vector3 extents;
+
     bool Intersect(const AABB& AABB) const;
+    bool Intersect(const PlaneM* plane) const;
     static Vector3 CalculateOverlap(const AABB &a, const AABB &b);
     static Vector3 GetCenter(std::span<const Vertex> vertices);
 };

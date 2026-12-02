@@ -14,6 +14,24 @@ bool AABB::Intersect(const AABB &AABB) const {
            min.z <= AABB.max.z && max.z >= AABB.min.z;
 }
 
+bool AABB::Intersect(const PlaneM *plane) const {
+    const Vector3 center = (min + max) / 2.0f;
+    const Vector3 extents = Vector3(max.x - center.x,  max.y - center.y, max.z - center.z);
+
+    for (int i = 0; i < 6; i++) {
+        const float r = extents.x * std::abs(plane[i].normal.x) +
+                  extents.y * std::abs(plane[i].normal.y) +
+                  extents.z * std::abs(plane[i].normal.z);
+
+        const float s = Vector3::DotProduct(plane[i].normal, center) + plane[i].distance;
+
+        if (s + r < 0.0f) {
+            return false;
+        }
+    }
+    return true;
+}
+
 Vector3 AABB::CalculateOverlap(const AABB &a, const AABB &b) {
     const float overlapX = std::min(a.max.x, b.max.x) - std::max(a.min.x, b.min.x);
     const float overlapY = std::min(a.max.y, b.max.y) - std::max(a.min.y, b.min.y);

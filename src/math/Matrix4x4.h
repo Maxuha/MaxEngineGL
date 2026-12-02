@@ -9,6 +9,7 @@
 #include <glm/glm.hpp>
 
 #include "Matrix3x3.h"
+#include "PlaneM.h"
 #include "Vector3.h"
 #include "Vector4.h"
 
@@ -30,6 +31,7 @@ public:
     static Matrix4x4 Identity();
 
     Vector4 GetColumn(int column) const;
+    Vector4 GetRow(int row) const;
 
     static Matrix4x4 Rotate(Vector3 axis);
     static Matrix4x4 RotateX(float angle);
@@ -44,6 +46,8 @@ public:
     Matrix4x4 Inverse() const;
     Matrix3x3 Minor(int column, int row) const;
     float Determinant() const;
+
+   std::array<PlaneM, 6> GetPlanes() const;
 
     static Matrix4x4 LookAt(Vector3 eye, Vector3 target, Vector3 up);
 

@@ -33,6 +33,7 @@ int main() {
     AssetManager *assetManager = container->Get<AssetManager>();
 
     auto pbrShader = assetManager->Import<Shader>("pbr/pbr", {{"renderFace", "Both"}});
+    auto phongShader0 = assetManager->Import<Shader>("phong/phong", {{"renderFace", "Both"}, {"fillMode", "wireframe"}});
     auto phongShader = assetManager->Import<Shader>("phong/phong", {{"renderFace", "Both"}});
     auto depthShader = assetManager->Import<Shader>("depth/depth", {{"renderFace", "Front"}, {"isDepthOnly", "true"}});
     auto skyboxShader = assetManager->Import<Shader>("skybox/skybox", {{"renderFace", "Both"}});
@@ -44,6 +45,7 @@ int main() {
 
     renderer->SetDepthShader(*depthShader);
 
+    auto material0 = new Material(phongShader0, 32);
     auto material1 = new Material(phongShader, 32);
     auto material2 = new Material(phongShader, 32);
     auto material3 = new Material(phongShader, 32);
@@ -59,7 +61,7 @@ int main() {
 
     renderer->SetSkyboxMaterial(*skyboxMaterial);
 
-    auto *camera = new FPSCamera(60, 0.01, 1000, static_cast<float>(width) / static_cast<float>(height));
+    auto *camera = new FPSCamera(60, 0.03, 100,  16.0f / 9.0f);
     camera->GetTransform()->position = Vector3(0, 0, 0);
     camera->GetTransform()->rotation = Quaternion::Identity();
     camera->Start();
@@ -72,13 +74,81 @@ int main() {
     brdfPlane->GetComponent<MeshRenderer>()->material = brdfMaterial;
     brdfPlane->GetComponent<Transform>()->position = Vector3(0.0f, 0.0f, 0.0f);
 
+    //   float angle2 = 0;
+    // Quaternion rot = Quaternion::FromEulerAngles(0, angle2, 0);
+    // Vector3 dir = Vector3(rot.ToMatrix4x4().GetColumn(2).x, rot.ToMatrix4x4().GetColumn(2).y, rot.ToMatrix4x4().GetColumn(2).z).Normalize();
+    //
+    // auto eye = Vector3(0, 0, 0);
+    // const Matrix4x4 vp = Matrix4x4::Perspective(60, 16.0f / 9.0f, 0.03, 100) * Matrix4x4::LookAt(eye, eye + Vector3::Forward(), Vector3::Up());
+    //
+    // Matrix4x4 persp = Matrix4x4::Perspective(60, 16.0f / 9.0f, 0.03, 100);
+    //
+    // std::cout << "matrix: " << persp << std::endl;
+    //
+    // PlaneM* planes = vp.GetPlanes();
+    //
+    // Vector3 A = Vector3(-1, -1, 0);
+    // Vector3 B = Vector3(1, -1, 0);
+    // Vector3 C = Vector3(-1, 1, 0);
+    // Vector3 D = Vector3(1, 1, 0);
+    //
+    // Vector3 E = Vector3(-1, -1, 1);
+    // Vector3 F = Vector3(1, -1, 1);
+    // Vector3 G = Vector3(-1, 1, 1);
+    // Vector3 H = Vector3(1, 1, 1);
+    //
+    // std::cout << "A: " << (vp.Inverse() * A) << std::endl;
+    //
+    // A = (vp.Inverse() * A);
+    // B = (vp.Inverse() * B);
+    // C = (vp.Inverse() * C);
+    // D = (vp.Inverse() * D);
+    // E = (vp.Inverse() * E);
+    // F = (vp.Inverse() * F);
+    // G = (vp.Inverse() * G);
+    // H = (vp.Inverse() * H);
+    //
+    // std::vector<Vertex> vertices ;
+    //
+    // vertices.push_back({ .position = Vector3(A.x, A.y, A.z) });
+    // vertices.push_back({ .position = Vector3(B.x, B.y, B.z) });
+    // vertices.push_back({ .position = Vector3(C.x, C.y, C.z) });
+    // vertices.push_back({ .position = Vector3(D.x, D.y, D.z) });
+    //
+    // vertices.push_back({ .position = Vector3(E.x, E.y, E.z) });
+    // vertices.push_back({ .position = Vector3(F.x, F.y, F.z) });
+    // vertices.push_back({ .position = Vector3(G.x, G.y, G.z) });
+    // vertices.push_back({ .position = Vector3(H.x, H.y, H.z) });
+    //
+    // std::vector<uint16_t> indices = {
+    //     0, 2, 4, 4, 6, 2,
+    //     1, 5, 3, 3, 7, 5,
+    //     2, 3, 6, 6, 7, 3,
+    //     0, 1, 4, 4, 5, 1
+    // };
+    //
+    // for (auto vertex : vertices) {
+    //     std::cout << vertex.position << std::endl;
+    // }
+    //
+    // Mesh* cameraMesh = renderer->CreateMesh(vertices, indices);
+    // const std::shared_ptr<Mesh> sharedMesh(cameraMesh);
+    // GameObject *cameraGO = new GameObject("Camera");
+    // cameraGO->AddComponent<MeshRenderer>();
+    // cameraGO->GetComponent<MeshRenderer>()->mesh = sharedMesh;
+    // cameraGO->GetComponent<MeshRenderer>()->material = material0;
+    // cameraGO->AddComponent<Transform>();
+    // cameraGO->GetTransform()->position = Vector3(8, 3, 0);
+    // cameraGO->GetTransform()->rotation = Quaternion::Identity();
+    // cameraGO->GetTransform()->scale = Vector3(1, 1, 1);
+
     const auto cube1 = Cube::BuildCube();
     cube1->GetComponent<MeshRenderer>()->material = material1;
-    cube1->GetComponent<Transform>()->position = Vector3(-1.0f, 4.0f, 8.0f);
+    cube1->GetComponent<Transform>()->position = Vector3(1.0f, 4.0f, 3.0f);
 
     const auto cube2 = Cube::BuildCube();
     cube2->GetComponent<MeshRenderer>()->material = reflactionMaterial;
-    cube2->GetComponent<Transform>()->position = Vector3(3, 4.0f, 8.0f);
+    cube2->GetComponent<Transform>()->position = Vector3(3, 7.0f, 8.0f);
 
     const auto cube3 = Cube::BuildCube();
     cube3->GetComponent<MeshRenderer>()->material = refractionMaterial;
@@ -377,10 +447,14 @@ int main() {
     houseModel->materials[4].SetProperty("material.shininess", 32.0f);
     houseModel->materials[5].SetProperty("material.shininess", 32.0f);
 
+    material0->SetTexture(4, *diffuseTexture);
+    material0->SetTexture(5, *specularTexture);
+    material0->SetTexture(7, *normalTexture);
+    material0->SetProperty("material.shininess", 32.0f);
+
     material1->SetTexture(4, *diffuseTexture);
     material1->SetTexture(5, *specularTexture);
     material1->SetTexture(7, *normalTexture);
-    // material1->SetTexture(18, *diffuseTexture);
     material1->SetProperty("material.shininess", 32.0f);
 
     material2->SetTexture(4, *brickwallDiffuseTexture);
@@ -506,9 +580,9 @@ int main() {
     pbrMaterial->SetTexture(10, *bakedResult.irradianceCubeMap);
     pbrMaterial->SetTexture(11, *bakedResult.prefilterCubeMap);
 
-    // rustedironMaterial->SetTexture(12, *bakedResult.brdfTexture);
+    rustedironMaterial->SetTexture(12, *bakedResult.brdfTexture);
     rustedironMaterial->SetTexture(10, *bakedResult.irradianceCubeMap);
-    // rustedironMaterial->SetTexture(11, *bakedResult.prefilterCubeMap);
+    rustedironMaterial->SetTexture(11, *bakedResult.prefilterCubeMap);
 
     rustediron2Material->SetTexture(12, *bakedResult.brdfTexture);
     rustediron2Material->SetTexture(10, *bakedResult.irradianceCubeMap);
@@ -525,6 +599,7 @@ int main() {
     scene->Add(backpackModel->root);
     scene->Add(backpackModel2->root);
     scene->Add(brickwall);
+      // scene->Add(cameraGO);
 
     scene->Add(ambientLight);
     scene->Add(sun);
@@ -550,6 +625,11 @@ int main() {
         camera->Update(delta_time);
         ambientLight->GetComponent<Light>()->Update(delta_time);
 
+        // cameraGO->GetComponent<Transform>()->rotation =  Quaternion::FromEulerAngles(0, angle, 0);
+         // cameraGO->GetComponent<Transform>()->position = camera->GetTransform()->position;
+         // cameraGO->GetComponent<Transform>()->rotation = camera->GetTransform()->rotation;
+
+
         // sun->GetComponent<Transform>()->RotatePitch(delta_time * 30);
 
         backpackModel->root->GetComponent<Transform>()->rotation =
@@ -563,12 +643,13 @@ int main() {
             rustediron->GetComponent<Transform>()->Up().z, angle);
         rustediron->GetComponent<Transform>()->rotation = Quaternion::FromEulerAngles(0, angle, 0);
         angle += 30 * delta_time;
+        //angle -= .1;
 
         renderer->BeginFrame(*camera);
         renderer->Render(*scene);
         renderer->EndFrame();
 
-        std::cout << "Position: " << camera->GetComponent<Transform>()->position << std::endl;
+        // std::cout << "Position: " << camera->GetComponent<Transform>()->position << std::endl;
     }
 
     return 0;
