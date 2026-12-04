@@ -33,7 +33,6 @@ private:
         ValueType valueType;
     };
 
-    std::vector<Rendering::IGLTexture*> textures_loaded;
     std::vector<MeshEntry> meshes;
     std::string directory;
 

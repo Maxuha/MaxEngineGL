@@ -6,6 +6,7 @@
 #define MAXENGINE_OGLTEXTUREMANAGER_H
 
 #include "../../renderer/ITextureManager.h"
+#include "model/TextureData.h"
 
 
 namespace Rendering {
@@ -43,6 +44,8 @@ namespace Rendering {
                 case TextureFormat::DEPTH: return GL_DEPTH_COMPONENT24;
                 case TextureFormat::RG16F:
                     return GL_RG16F;
+                case TextureFormat::RGB16F:
+                    return GL_RGB16F;
                 case TextureFormat::UNDEFINED:
                     break;
             }

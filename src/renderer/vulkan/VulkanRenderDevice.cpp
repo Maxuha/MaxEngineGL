@@ -91,11 +91,8 @@ namespace Rendering {
     VulkanRenderDevice::~VulkanRenderDevice() {
     }
 
-    CommandBuffer *
-    VulkanRenderDevice::AllocateCommandBuffer(const CommandBufferType type = CommandBufferType::Graphics) {
-        // should be allicate here
-
-        return new CommandBuffer(2048 * 1024, type);
+    CommandBuffer VulkanRenderDevice::AllocateCommandBuffer(const CommandBufferType type = CommandBufferType::Graphics) {
+        return CommandBuffer(2048 * 1024, type);
     }
 
     void VulkanRenderDevice::CreateVao(const VertexLayout layout) {
@@ -453,8 +450,8 @@ namespace Rendering {
                         colorFormat = colorTexture.Format;
                         colorCount = 1;
 
-                        if (attachmentDescription.renderCubeMap.has_value()) {
-                            TextureHandle cubeMapHandle = attachmentDescription.renderCubeMap.value();
+                        if (attachmentDescription.renderTarget.has_value()) {
+                            TextureHandle cubeMapHandle = attachmentDescription.renderTarget.value();
                             VulkanTexture colorTarget = textureManager->GetTexture(cubeMapHandle);
                             colorTexture = colorTarget;
 
@@ -464,12 +461,10 @@ namespace Rendering {
                         }
                     }
 
-                    VkImageView depthImageView;
-
                     if (depthAttachmentDescription.has_value()) {
                         AttachmentDescription attachmentDescription = depthAttachmentDescription.value();
 
-                        depthImageView = this->depthTexture.ImageView;
+                        VkImageView depthImageView = this->depthTexture.ImageView;
 
                         std::optional<TextureHandle> renderTargetOpt = attachmentDescription.renderTarget;
 

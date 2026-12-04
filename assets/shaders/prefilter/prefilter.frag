@@ -105,5 +105,5 @@ void main()
 
     prefilteredColor = prefilteredColor / totalWeight;
 
-    FragColor = vec4(prefilteredColor, 1.0);
+    FragColor = vec4(roughness);
 }

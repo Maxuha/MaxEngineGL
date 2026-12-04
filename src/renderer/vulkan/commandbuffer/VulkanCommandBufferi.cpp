@@ -84,7 +84,9 @@ namespace Rendering {
         renderingInfo.layerCount = layerCount;
         renderingInfo.colorAttachmentCount = colorAttachments.size();
         renderingInfo.pColorAttachments = colorAttachments.data();
-        renderingInfo.pDepthAttachment = &depthAttachment;
+        if (depth.has_value()) {
+            renderingInfo.pDepthAttachment = &depthAttachment;
+        }
         renderingInfo.pStencilAttachment = nullptr;
 
         vkCmdBeginRendering(commandBuffer, &renderingInfo);

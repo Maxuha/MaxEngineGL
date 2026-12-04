@@ -36,7 +36,7 @@ namespace Rendering {
 
         ~OGLRenderDevice() override;
 
-        CommandBuffer * AllocateCommandBuffer(CommandBufferType type) override;
+        CommandBuffer AllocateCommandBuffer(CommandBufferType type) override;
 
         void CreateVao(VertexLayout layout) override;
 

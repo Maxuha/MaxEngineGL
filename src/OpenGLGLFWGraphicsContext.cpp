@@ -23,6 +23,7 @@ void OpenGLGLFWGraphicsContext::Init() {
 
 void OpenGLGLFWGraphicsContext::SetContext(IWindow* window) {
     glfwMakeContextCurrent(static_cast<GLFWwindow *>(window->GetHandle()));
+    glfwSwapInterval(0);
 
     if (!gladLoadGLLoader(reinterpret_cast<GLADloadproc>(window->GetProcAddress()))) {
         std::cout << "Failed to initialize GLAD\n";

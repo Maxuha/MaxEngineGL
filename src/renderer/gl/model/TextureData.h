@@ -12,6 +12,7 @@ namespace Rendering {
         RGBA,
         SRGBA,
         RG16F,
+        RGB16F,
         DEPTH,
         UNDEFINED
     };

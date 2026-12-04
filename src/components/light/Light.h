@@ -13,6 +13,7 @@ class Light : public Component {
 public:
     float intensity = 1.0f;
     Color color = Color(1, 1, 1, 1);
+    bool castShadow = false;
 
     Rendering::LightType lightType = Rendering::LightType::Ambient;
 

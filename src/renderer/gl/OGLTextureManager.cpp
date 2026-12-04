@@ -29,6 +29,12 @@ namespace Rendering {
 
         if (data) {
             UploadData(textureHandle, request.Width, request.Height, request.Format, data);
+
+            const bool useMipMaps = request.useMipMaps && request.MipLevels > 1;
+
+            if (useMipMaps) {
+                glGenerateTextureMipmap(texture.Id);
+            }
         }
 
         return textureHandle;
@@ -43,6 +49,12 @@ namespace Rendering {
 
         if (datas.size() > 0) {
             UploadData(textureHandle, request.Width, request.Height, request.Format, datas);
+
+            const bool useMipMaps = request.useMipMaps && request.MipLevels > 1;
+
+            if (useMipMaps) {
+                glGenerateTextureMipmap(texture.Id);
+            }
         }
 
         return textureHandle;
@@ -79,14 +91,6 @@ namespace Rendering {
         glTextureParameteri(texture, GL_TEXTURE_WRAP_T, _wrap);
         if (request.Type == TextureType::Cube) {
             glTextureParameteri(texture, GL_TEXTURE_WRAP_R, _wrap);
-        }
-
-        if (_useMipMaps) {
-            glGenerateTextureMipmap(texture);
-        }
-
-        if (request.Type == TextureType::Cube) {
-
         }
 
         if (request.Format == TextureFormat::DEPTH) {

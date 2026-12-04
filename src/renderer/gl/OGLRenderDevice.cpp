@@ -27,7 +27,7 @@ namespace Rendering {
             return false;
         }
 
-         glBindTexture(GL_TEXTURE_2D, textureID);
+        glBindTexture(GL_TEXTURE_2D, textureID);
 
         GLint width = 0;
         GLint height = 0;
@@ -141,8 +141,8 @@ namespace Rendering {
 
     OGLRenderDevice::~OGLRenderDevice() = default;
 
-    CommandBuffer *OGLRenderDevice::AllocateCommandBuffer(const CommandBufferType type) {
-        return new CommandBuffer(1024 * 1024, type);
+    CommandBuffer OGLRenderDevice::AllocateCommandBuffer(const CommandBufferType type) {
+        return CommandBuffer(1024 * 1024, type);
     }
 
     void OGLRenderDevice::CreateVao(const VertexLayout layout) {
@@ -150,14 +150,15 @@ namespace Rendering {
         glGenVertexArrays(1, &vao);
         glBindVertexArray(vao);
 
-        for (const auto &binding : layout.bindings) {
+        for (const auto &binding: layout.bindings) {
             const GLuint divisor = binding.stepRate == VertexStepRate::PerInstance ? 1 : 0;
             glVertexArrayBindingDivisor(vao, binding.bufferIndex, divisor);
         }
 
-        for (const auto &attribute : layout.attributes) {
+        for (const auto &attribute: layout.attributes) {
             glEnableVertexArrayAttrib(vao, attribute.location);
-            glVertexArrayAttribFormat(vao, attribute.location, MapVertexFormat(attribute.format), GL_FLOAT, GL_FALSE, attribute.offset);
+            glVertexArrayAttribFormat(vao, attribute.location, MapVertexFormat(attribute.format), GL_FLOAT, GL_FALSE,
+                                      attribute.offset);
             glVertexArrayAttribBinding(vao, attribute.location, attribute.bufferIndex);
         }
 
@@ -168,14 +169,14 @@ namespace Rendering {
         const TextureHandle textureHandle = textureManager->CreateTexture(desc, initialData);
         OGLTexture &texture = textureManager->GetTexture(textureHandle);
 
-       // if (desc.Format == TextureFormat::DEPTH) {
-            GLuint fbo;
-            glCreateFramebuffers(1, &fbo);
-            glBindFramebuffer(GL_FRAMEBUFFER, fbo);
-            // glNamedFramebufferTexture(fbo, GL_COLOR_ATTACHMENT0, texture.Id, 0);
-            glBindFramebuffer(GL_FRAMEBUFFER, 0);
-            texture.fbo = fbo;
-       // }
+        // if (desc.Format == TextureFormat::DEPTH) {
+        GLuint fbo;
+        glCreateFramebuffers(1, &fbo);
+        glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+        // glNamedFramebufferTexture(fbo, GL_COLOR_ATTACHMENT0, texture.Id, 0);
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        texture.fbo = fbo;
+        // }
 
         return textureHandle;
     }
@@ -200,7 +201,8 @@ namespace Rendering {
         return {};
     }
 
-    ResourceSetLayoutHandle OGLRenderDevice::CreateResourceSetLayout(const ResourceSetLayoutDesc &resourceSetLayoutDesc) {
+    ResourceSetLayoutHandle
+    OGLRenderDevice::CreateResourceSetLayout(const ResourceSetLayoutDesc &resourceSetLayoutDesc) {
         OGLDescriptorSetLayout layout;
         layout.set_index = resourceSetLayoutDesc.set_index;
         for (const auto binding: resourceSetLayoutDesc.bindings) {
@@ -299,13 +301,6 @@ namespace Rendering {
 
                             glNamedFramebufferTexture(activeFBO, attachmentType, texture.Id, mipLevel);
                         }
-
-                        if (_colorAttachment.renderCubeMap.has_value()) {
-                            TextureHandle renderTarget = _colorAttachment.renderCubeMap.value();
-                            OGLTexture cubeMap = textureManager->GetTexture(renderTarget);
-                            activeFBO = cubeMap.fbo;
-                            glNamedFramebufferTexture(activeFBO, attachmentType, cubeMap.Id, mipLevel);
-                        }
                     }
 
                     if (depthAttachment.has_value()) {
@@ -318,14 +313,6 @@ namespace Rendering {
                             activeFBO = texture.fbo;
 
                             glNamedFramebufferTexture(activeFBO, attachmentType, texture.Id, mipLevel);
-                        }
-
-                        if (_depthAttachment.renderCubeMap.has_value()) {
-                            TextureHandle renderTarget = _depthAttachment.renderCubeMap.value();
-                            OGLTexture cubeMap = textureManager->GetTexture(renderTarget);
-                            activeFBO = cubeMap.fbo;
-
-                            glNamedFramebufferTexture(activeFBO, attachmentType, cubeMap.Id, mipLevel);
                         }
                     }
 
@@ -351,11 +338,11 @@ namespace Rendering {
 
                         ::Color clearColor = colorAttachment.value().clearColor;
 
-                        GLfloat rgba[4] = { clearColor.r, clearColor.g, clearColor.b, clearColor.a };
+                        GLfloat rgba[4] = {clearColor.r, clearColor.g, clearColor.b, clearColor.a};
 
-                      if (!colorAttachment.value().renderCubeMap.has_value()) {
+                        if (!colorAttachment.value().renderTarget.has_value()) {
                             glClearNamedFramebufferfv(activeFBO, GL_COLOR, 0, rgba);
-                      }
+                        }
                         glClearColor(clearColor.r, clearColor.g, clearColor.b, clearColor.a);
                     }
 
@@ -363,9 +350,10 @@ namespace Rendering {
                         if (depthAttachment.value().loadOp == AttachmentLoadOp::CLEAR) {
                             if (depthAttachment.value().type == AttachmentType::DEPTH) clearMask |= GL_DEPTH_BUFFER_BIT;
 
-                           if (!colorAttachment.has_value() || !colorAttachment.value().renderCubeMap.has_value()) {
-                                glClearNamedFramebufferfv(activeFBO, GL_DEPTH, 0, &depthAttachment.value().depthClearValue);
-                        }
+                            if (!colorAttachment.has_value() || !colorAttachment.value().renderTarget.has_value()) {
+                                glClearNamedFramebufferfv(activeFBO, GL_DEPTH, 0,
+                                                          &depthAttachment.value().depthClearValue);
+                            }
                         }
                     }
 
@@ -491,7 +479,7 @@ namespace Rendering {
                     glBindVertexArray(1);
 
                     uintptr_t byteOffset = static_cast<uintptr_t>(firstIndex) * sizeof(uint16_t);
-                    auto glIndicesPointer = reinterpret_cast<void*>(byteOffset);
+                    auto glIndicesPointer = reinterpret_cast<void *>(byteOffset);
 
                     glDrawElementsInstancedBaseVertexBaseInstance(
                         GL_TRIANGLES,

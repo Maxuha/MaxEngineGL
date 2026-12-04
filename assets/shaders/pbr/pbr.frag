@@ -263,7 +263,9 @@ void main()
     vec3 irradiance = texture(irradianceMap, normal).rgb;
     vec3 diffuse = irradiance * albedo;
 
-    const float MAX_REFLECTION_LOD = 4.0;
+    //roughness = 1;
+
+    const float MAX_REFLECTION_LOD = 5.0;
     vec3 prefilteredColor = textureLod(prefilterMap, R, roughness * MAX_REFLECTION_LOD).rgb;
     vec2 brdf = texture(brdfLUT, vec2(max(dot(normal, viewDir), 0.0), roughness)).rg;
     vec3 specularIndirect = prefilteredColor * (F * brdf.x + brdf.y);
@@ -272,7 +274,8 @@ void main()
 
     vec3 color = ambient + Lo;
 
-    vec3 t = texture(irradianceMap, vec3(TexCoord, 0.0)).rgb;
+    color = color / (color + vec3(1.0));
+//    color = pow(color, vec3(1.0/2.2));
 
     FragColor = vec4(color, 1.0);
 

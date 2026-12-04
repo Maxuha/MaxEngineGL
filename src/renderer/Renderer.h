@@ -143,7 +143,7 @@ namespace Rendering {
         uint32_t indexMesh = 0;
         StaticMeshes staticMeshes;
 
-        CommandBuffer *uploadCommandBuffer{};
+        CommandBuffer uploadCommandBuffer;
 
         BufferHandle instanceBuffer{};
 

@@ -264,7 +264,7 @@ namespace Rendering {
         instanceBuffer = renderDevice->CreateBuffer(customInstanceDesc);
 
         uploadCommandBuffer = renderDevice->AllocateCommandBuffer(CommandBufferType::Transfer);
-        uploadCommandBuffer->Begin();
+        uploadCommandBuffer.Begin();
     }
 
     Renderer::~Renderer() = default;
@@ -380,7 +380,7 @@ namespace Rendering {
 
         Vector3 min = vertices[0].position;
         Vector3 max = vertices[0].position;
-        for (const auto& vertex : vertices) {
+        for (const auto &vertex: vertices) {
             min.x = std::min(min.x, vertex.position.x);
             min.y = std::min(min.y, vertex.position.y);
             min.z = std::min(min.z, vertex.position.z);
@@ -416,8 +416,8 @@ namespace Rendering {
 
         memcpy(meshBuffer.vertexData, vertices.data(), vertices.size() * sizeof(Vertex));
 
-        uploadCommandBuffer->UploadBufferData(staticMeshes.vertexBuffer, meshBuffer.vertexData,
-                                              staticMeshes.currentVertexOffset, vertices.size() * sizeof(Vertex), true);
+        uploadCommandBuffer.UploadBufferData(staticMeshes.vertexBuffer, meshBuffer.vertexData,
+                                             staticMeshes.currentVertexOffset, vertices.size() * sizeof(Vertex), true);
 
         meshBuffer.vertexBuffer.offset = staticMeshes.currentVertexOffset;
         meshBuffer.vertexBuffer.size = vertices.size() * sizeof(Vertex);
@@ -426,8 +426,8 @@ namespace Rendering {
 
         memcpy(meshBuffer.indexData, indices.data(), indices.size() * sizeof(uint16_t));
 
-        uploadCommandBuffer->UploadBufferData(staticMeshes.indexBuffer, meshBuffer.indexData,
-                                              staticMeshes.currentIndexOffset, indices.size() * sizeof(uint16_t), true);
+        uploadCommandBuffer.UploadBufferData(staticMeshes.indexBuffer, meshBuffer.indexData,
+                                             staticMeshes.currentIndexOffset, indices.size() * sizeof(uint16_t), true);
 
         meshBuffer.indexBuffer.offset = staticMeshes.currentIndexOffset;
         meshBuffer.indexBuffer.size = indices.size() * sizeof(uint16_t);
@@ -510,9 +510,9 @@ namespace Rendering {
     float angle = 0;
 
     void Renderer::Render(Scene &scene) {
-        const auto cmd = renderDevice->AllocateCommandBuffer(CommandBufferType::Graphics);
+        auto cmd = renderDevice->AllocateCommandBuffer(CommandBufferType::Graphics);
 
-        cmd->Begin();
+        cmd.Begin();
 
         std::vector<DrawCall> drawCalls;
         const std::vector<Light *> lights = scene.GetLights();
@@ -583,7 +583,8 @@ namespace Rendering {
         // Shadow pass
 
         Matrix4x4 lightVP = lights[1]->GetGameObject()->GetTransform()->Othographic(
-            -50.0f, 50.0f, -50.0f, 50.0f, 0.1f, 100.0f) * lights[1]->GetGameObject()->GetTransform()->LookAt();
+                                -50.0f, 50.0f, -50.0f, 50.0f, 0.1f,
+                                100.0f) * lights[1]->GetGameObject()->GetTransform()->LookAt();
 
         drawCalls = scene.GetDrawCalls(lightVP);
 
@@ -598,27 +599,24 @@ namespace Rendering {
         renderDevice->UpdateBuffer(lightRenderData.buffer, &lightRenderData.data, 0, sizeof(LightData));
         renderDevice->UpdateBuffer(lightSpace.ViewProjectionBuffer, &cameraBuffer, 0, sizeof(CameraBuffer));
 
-        cmd->BeginRenderPass(renderPassesDesc[1]);
-        cmd->BindPipeline(shaders[depthShader->GetHandle().Id].pipeline);
-        cmd->BindResourceSet(lightSpace.ResourceSet, mainPipelineLayout, 0);
-        cmd->BindResourceSet(modelResourceSet, mainPipelineLayout, 1, 0);
-        cmd->BindVertexBuffer(staticMeshes.vertexBuffer, 0, sizeof(Vertex));
-        cmd->BindIndexBuffer(staticMeshes.indexBuffer);
+        cmd.BeginRenderPass(renderPassesDesc[1]);
+        cmd.BindPipeline(shaders[depthShader->GetHandle().Id].pipeline);
+        cmd.BindResourceSet(lightSpace.ResourceSet, mainPipelineLayout, 0);
+        cmd.BindResourceSet(modelResourceSet, mainPipelineLayout, 1, 0);
+        cmd.BindVertexBuffer(staticMeshes.vertexBuffer, 0, sizeof(Vertex));
+        cmd.BindIndexBuffer(staticMeshes.indexBuffer);
 
         for (const auto drawCall: drawCalls) {
             MeshBuffer meshBuffer = meshes[drawCall._mesh->GetId().Id];
-            cmd->DrawIndexed(drawCall._mesh->GetIndexCount(), meshBuffer.indexBuffer.offset / sizeof(uint16_t),
-                             meshBuffer.vertexBuffer.offset / sizeof(Vertex), drawCall._mesh->indexMesh);
+            cmd.DrawIndexed(drawCall._mesh->GetIndexCount(), meshBuffer.indexBuffer.offset / sizeof(uint16_t),
+                            meshBuffer.vertexBuffer.offset / sizeof(Vertex), drawCall._mesh->indexMesh);
         }
 
-        cmd->EndRenderPass();
+        cmd.EndRenderPass();
 
         // Raster pass
 
         Matrix4x4 cameraVP = activeCamera->GetProjection() * activeCamera->GetTransform()->LookAt();
-        // Matrix4x4 projection = activeCamera->GetProjection();
-        // Matrix4x4 v = drawCalls[drawCalls.size()-1].transform->LookAt();
-        // cameraVP = projection * v;
 
         drawCalls = scene.GetDrawCalls(cameraVP);
         std::unordered_map<Material *, DrawCall> _materialsGrouped;
@@ -640,8 +638,8 @@ namespace Rendering {
 
         for (const auto material: keys) {
             if (material->IsDirty()) {
-                cmd->UploadBufferData(materials[material->GetId().Id].ubo, material->GetBufferData().data(), 0,
-                                  material->GetBufferData().size());
+                cmd.UploadBufferData(materials[material->GetId().Id].ubo, material->GetBufferData().data(), 0,
+                                     material->GetBufferData().size());
                 material->ClearDirty();
             }
         }
@@ -650,11 +648,11 @@ namespace Rendering {
         cameraBuffer.proj = activeCamera->GetProjection();
         cameraBuffer.position = Vector4(activeCamera->GetTransform()->position, 1.0f);
 
-        cmd->UploadBufferData(cameras[activeCamera->GetHandle().Id].ViewProjectionBuffer, &cameraBuffer, 0,
-                              sizeof(CameraBuffer));
+        cmd.UploadBufferData(cameras[activeCamera->GetHandle().Id].ViewProjectionBuffer, &cameraBuffer, 0,
+                             sizeof(CameraBuffer));
 
-        cmd->BeginRenderPass(renderPassesDesc[0]);
-        cmd->BindResourceSet(cameras[activeCamera->GetHandle().Id].ResourceSet, mainPipelineLayout, 0);
+        cmd.BeginRenderPass(renderPassesDesc[0]);
+        cmd.BindResourceSet(cameras[activeCamera->GetHandle().Id].ResourceSet, mainPipelineLayout, 0);
 
         std::ranges::sort(drawCalls, [](const DrawCall &a, const DrawCall &b) {
             return a.material->GetMaterialHandle().Id < b.material->GetMaterialHandle().Id;
@@ -665,103 +663,80 @@ namespace Rendering {
             // material properties
             if (lastMaterial != drawCall.material) {
                 lastMaterial = drawCall.material;
-                cmd->BindPipeline(shaders[materials[lastMaterial->GetMaterialHandle().Id].shader.Id].pipeline);
-                cmd->BindResourceSet(materials[lastMaterial->GetMaterialHandle().Id].resourceSet,
-                                     materials[lastMaterial->GetMaterialHandle().Id].pipeline, 2);
+                cmd.BindPipeline(shaders[materials[lastMaterial->GetMaterialHandle().Id].shader.Id].pipeline);
+                cmd.BindResourceSet(materials[lastMaterial->GetMaterialHandle().Id].resourceSet,
+                                    materials[lastMaterial->GetMaterialHandle().Id].pipeline, 2);
             }
 
             MeshBuffer meshBuffer = meshes[drawCall._mesh->GetId().Id];
-            cmd->DrawIndexed(drawCall._mesh->GetIndexCount(), meshBuffer.indexBuffer.offset / sizeof(uint16_t),
-                             meshBuffer.vertexBuffer.offset / sizeof(Vertex), drawCall._mesh->indexMesh);
+            cmd.DrawIndexed(drawCall._mesh->GetIndexCount(), meshBuffer.indexBuffer.offset / sizeof(uint16_t),
+                            meshBuffer.vertexBuffer.offset / sizeof(Vertex), drawCall._mesh->indexMesh);
         }
 
-        cmd->EndRenderPass();
+        cmd.EndRenderPass();
 
         //skybox
 
-        cmd->BeginRenderPass(renderPassesDesc[2]);
-        cmd->BindPipeline(shaders[materials[skyboxMaterial->GetMaterialHandle().Id].shader.Id].pipeline);
-        cmd->BindResourceSet(materials[skyboxMaterial->GetMaterialHandle().Id].resourceSet,
-                             shaders[materials[skyboxMaterial->GetMaterialHandle().Id].shader.Id].pipeline, 2);
-        cmd->DrawIndexed(36, 0, 0, 0);
-        cmd->EndRenderPass();
+        cmd.BeginRenderPass(renderPassesDesc[2]);
+        cmd.BindPipeline(shaders[materials[skyboxMaterial->GetMaterialHandle().Id].shader.Id].pipeline);
+        cmd.BindResourceSet(materials[skyboxMaterial->GetMaterialHandle().Id].resourceSet,
+                            shaders[materials[skyboxMaterial->GetMaterialHandle().Id].shader.Id].pipeline, 2);
+        cmd.DrawIndexed(36, 0, 0, 0);
+        cmd.EndRenderPass();
 
         // end skybox
 
-        cmd->End();
+        cmd.End();
 
-        if (uploadCommandBuffer != nullptr) {
-            uploadCommandBuffer->End();
-            renderDevice->SubmitCommandBuffer(uploadCommandBuffer);
-            uploadCommandBuffer = nullptr;
-        }
+        uploadCommandBuffer.End();
+        renderDevice->SubmitCommandBuffer(&uploadCommandBuffer);
 
-        renderDevice->SubmitCommandBuffer(cmd);
-        delete cmd;
+        renderDevice->SubmitCommandBuffer(&cmd);
     }
 
     BakedResult Renderer::Bake(BakeRequest &request) {
-        TextureCreateRequest irradianceCubemapRequest;
-        irradianceCubemapRequest.Width = request.environmentLighting.resolution.width;
-        irradianceCubemapRequest.Height = request.environmentLighting.resolution.height;
-        irradianceCubemapRequest.Type = TextureType::Cube;
-        irradianceCubemapRequest.Filter = TextureFilter::Bilinear;
-        irradianceCubemapRequest.Wrap = TextureWrap::Clamp;
-        irradianceCubemapRequest.Format = TextureFormat::RGBA;
-
-        auto irradianceCubeMap = new Texture(request.environmentLighting.resolution.width,
-                                             request.environmentLighting.resolution.height, TextureWrap::Clamp, TextureFilter::Bilinear, TextureFormat::RGBA, 1, TextureType::Cube);
+        auto irradianceCubeMap = new Texture(
+            request.environmentLighting.resolution.width,
+            request.environmentLighting.resolution.height,
+            TextureWrap::Clamp,
+            TextureFilter::Bilinear,
+            TextureFormat::RGBA,
+            1,
+            TextureType::Cube);
 
         auto irradianceColor = AttachmentDescription{
             .type = AttachmentType::COLOR,
             .loadOp = AttachmentLoadOp::CLEAR,
             .storeOp = AttachmentStoreOp::DONT_CARE,
             .clearColor = request.environmentLighting.clearColor,
-            .renderCubeMap = irradianceCubeMap->GetId()
-        };
-
-        auto irradianceDepth = AttachmentDescription{
-            .type = AttachmentType::DEPTH,
-            .loadOp = AttachmentLoadOp::CLEAR,
-            .storeOp = AttachmentStoreOp::DONT_CARE
+            .renderTarget = irradianceCubeMap->GetId()
         };
 
         const auto irradianceRenderPass = RenderPass{
             irradianceColor,
-            irradianceDepth,
+            {},
             request.environmentLighting.resolution,
-            0,
-            //"irradiance"
+            0
         };
 
-        TextureCreateRequest prefilterCubeMapRequest;
-        prefilterCubeMapRequest.Width = request.environmentReflections.resolution.width;
-        prefilterCubeMapRequest.Height = request.environmentReflections.resolution.height;
-        prefilterCubeMapRequest.MipLevels = 4;
-        prefilterCubeMapRequest.useMipMaps = true;
-        prefilterCubeMapRequest.Type = TextureType::Cube;
-        prefilterCubeMapRequest.Filter = TextureFilter::Trilinear;
-        prefilterCubeMapRequest.Wrap = TextureWrap::Clamp;
-        prefilterCubeMapRequest.Format = TextureFormat::RGBA;
-
         auto prefilterCubeMap = new Texture(request.environmentReflections.resolution.width,
-                                            request.environmentReflections.resolution.height, TextureType::Cube, 4);
+                                            request.environmentReflections.resolution.height,
+                                            TextureWrap::Clamp,
+                                            TextureFilter::Trilinear,
+                                            TextureFormat::RGB16F,
+                                            5,
+                                            TextureType::Cube
+        );
 
         auto prefilterColor = AttachmentDescription{
             .type = AttachmentType::COLOR,
             .loadOp = AttachmentLoadOp::CLEAR,
             .storeOp = AttachmentStoreOp::DONT_CARE,
             .clearColor = request.environmentReflections.clearColor,
-            .renderCubeMap = prefilterCubeMap->GetId()
+            .renderTarget = prefilterCubeMap->GetId()
         };
 
-        auto prefilterDepth = AttachmentDescription{
-            .type = AttachmentType::DEPTH,
-            .loadOp = AttachmentLoadOp::CLEAR,
-            .storeOp = AttachmentStoreOp::DONT_CARE
-        };
-
-        unsigned int maxMipLevels = 4;
+        unsigned int maxMipLevels = 5;
 
         std::vector<RenderPass> prefilterRenderPasses;
         prefilterRenderPasses.reserve(maxMipLevels);
@@ -774,24 +749,15 @@ namespace Rendering {
 
             const auto prefilterRenderPass = RenderPass{
                 prefilterColor,
-                prefilterDepth,
+                {},
                 {0, 0, static_cast<float>(mipWidth), static_cast<float>(mipHeight)},
                 static_cast<uint32_t>(mip),
-                //    "prefilter: "  + mip
             };
 
             prefilterRenderPasses.push_back(prefilterRenderPass);
         }
 
-        TextureCreateRequest brdfTextureRequest;
-        brdfTextureRequest.Width = 512;
-        brdfTextureRequest.Height = 512;
-        brdfTextureRequest.Type = TextureType::Texture2D;
-        brdfTextureRequest.Filter = TextureFilter::Bilinear;
-        brdfTextureRequest.Wrap = TextureWrap::Clamp;
-        brdfTextureRequest.Format = TextureFormat::RG16F;
-
-        auto brdfTexture = new Texture(brdfTextureRequest.Width, brdfTextureRequest.Height, TextureType::Texture2D);
+        auto brdfTexture = new Texture(512, 512, TextureType::Texture2D);
 
         auto brdfColor = AttachmentDescription{
             .type = AttachmentType::COLOR,
@@ -811,13 +777,12 @@ namespace Rendering {
             brdfColor,
             brdfDepth,
             {0, 0, 512, 512},
-            0,
-            //  "brdf"
+            0
         };
 
-        const auto cmd = renderDevice->AllocateCommandBuffer(CommandBufferType::Graphics);
+        auto cmd = renderDevice->AllocateCommandBuffer(CommandBufferType::Graphics);
 
-        cmd->Begin();
+        cmd.Begin();
 
         Matrix4x4 captureProjection = Matrix4x4::Perspective(90.0f, 1.0f, 0.1f, 100.0f);
         const Matrix4x4 captureViews[] =
@@ -842,62 +807,76 @@ namespace Rendering {
         renderDevice->UpdateBuffer(cameraBoxBuffer, &cameraBoxBufferData, 0,
                                    sizeof(CameraBoxBuffer));
 
+        std::vector<int> customInstanceIDs(10000);
+        for (int i = 0; i < 10000; i++) {
+            customInstanceIDs[i] = i;
+        }
+        uploadCommandBuffer.UploadBufferData(instanceBuffer, customInstanceIDs.data(), 0,
+                                             customInstanceIDs.size() * sizeof(int));
+        uploadCommandBuffer.End();
+        renderDevice->SubmitCommandBuffer(&uploadCommandBuffer);
+
         // irradiance
-        cmd->BeginRenderPass(irradianceRenderPass);
-        cmd->BindPipeline(
+        cmd.BeginRenderPass(irradianceRenderPass);
+        cmd.BindPipeline(
             shaders[materials[request.environmentLighting.irradianceMaterial->GetId().Id].shader.Id].pipeline);
-        cmd->BindResourceSet(cameraBoxResourceSet,
-                             shaders[materials[request.environmentLighting.irradianceMaterial->GetId().Id].shader.Id].
-                             pipeline, 0);
-        cmd->BindResourceSet(materials[request.environmentLighting.irradianceMaterial->GetId().Id].resourceSet,
-                             shaders[materials[request.environmentLighting.irradianceMaterial->GetId().Id].shader.Id].
-                             pipeline, 2);
-        cmd->BindVertexBuffer(staticMeshes.vertexBuffer, 0, sizeof(Vertex));
-        cmd->BindVertexBuffer(instanceBuffer, 1, sizeof(int));
-        cmd->BindIndexBuffer(staticMeshes.indexBuffer);
-        cmd->DrawIndexed(36, 0, 0, 0, 6);
-        cmd->EndRenderPass();
+        cmd.BindResourceSet(cameraBoxResourceSet,
+                            shaders[materials[request.environmentLighting.irradianceMaterial->GetId().Id].shader.Id].
+                            pipeline, 0);
+        cmd.BindResourceSet(materials[request.environmentLighting.irradianceMaterial->GetId().Id].resourceSet,
+                            shaders[materials[request.environmentLighting.irradianceMaterial->GetId().Id].shader.Id].
+                            pipeline, 2);
+        cmd.BindVertexBuffer(staticMeshes.vertexBuffer, 0, sizeof(Vertex));
+        cmd.BindVertexBuffer(instanceBuffer, 1, sizeof(int));
+        cmd.BindIndexBuffer(staticMeshes.indexBuffer);
+        cmd.DrawIndexed(36, 0, 0, 0, 6);
+        cmd.EndRenderPass();
+        // cmd.End();
+        //
+        // renderDevice->SubmitCommandBuffer(&cmd);
 
         //prefilter
-        for (int mip = 0; mip < 4; mip++) {
-            const float roughness = static_cast<float>(mip) / static_cast<float>(4);
+        std::vector<uint8_t> cpuBuffer;
+        cpuBuffer.resize(sizeof(float) * maxMipLevels);
+        for (int mip = 0; mip < maxMipLevels; mip++) {
+            // cmd = renderDevice->AllocateCommandBuffer(CommandBufferType::Graphics);
+            //
+            // cmd.Begin();
+
+            const float roughness = static_cast<float>(mip) / static_cast<float>(maxMipLevels);
+
+            memcpy(cpuBuffer.data() + mip * sizeof(float), &roughness, sizeof(float));
+
             request.environmentReflections.prefilterMaterial->SetProperty("roughness", roughness);
-            cmd->UploadBufferData(materials[request.environmentReflections.prefilterMaterial->GetId().Id].ubo,
-                                  request.environmentReflections.prefilterMaterial->GetBufferData().data(), 0,
-                                  request.environmentReflections.prefilterMaterial->GetBufferData().size());
-            cmd->BeginRenderPass(prefilterRenderPasses[mip]);
-            cmd->BindPipeline(
-                shaders[materials[request.environmentReflections.prefilterMaterial->GetId().Id].shader.Id].pipeline);
-            cmd->BindResourceSet(materials[request.environmentReflections.prefilterMaterial->GetId().Id].resourceSet,
-                                 shaders[materials[request.environmentReflections.prefilterMaterial->GetId().Id].shader.
-                                     Id].pipeline, 2);
-            cmd->DrawIndexed(36, 0, 0, 0, 6);
-            cmd->EndRenderPass();
+            cmd.UploadBufferData(materials[request.environmentReflections.prefilterMaterial->GetId().Id].ubo,
+                                 cpuBuffer.data() + (mip * sizeof(float)), 0,
+                                 sizeof(float));
+            cmd.BeginRenderPass(prefilterRenderPasses[mip]);
+            cmd.BindPipeline(shaders[materials[request.environmentReflections.prefilterMaterial->GetId().Id].shader.Id].pipeline);
+            cmd.BindResourceSet(materials[request.environmentReflections.prefilterMaterial->GetId().Id].resourceSet,
+                                shaders[materials[request.environmentReflections.prefilterMaterial->GetId().Id].shader.
+                                    Id].pipeline, 2);
+            cmd.DrawIndexed(36, 0, 0, 0, 6);
+            cmd.EndRenderPass();
+
+            // cmd.End();
+            //
+            // renderDevice->SubmitCommandBuffer(&cmd);
         }
 
-        //brdf
-        cmd->BeginRenderPass(brdfRenderPass);
-        cmd->BindPipeline(
-            shaders[materials[request.environmentReflections.brdfMaterial->GetId().Id].shader.Id].pipeline);
-        cmd->DrawIndexed(6, 36, 24, 0);
-        cmd->EndRenderPass();
+        // //brdf
+        // cmd = renderDevice->AllocateCommandBuffer(CommandBufferType::Graphics);
+        //
+        // cmd.Begin();
 
-        cmd->End();
+        cmd.BeginRenderPass(brdfRenderPass);
+        cmd.BindPipeline(shaders[materials[request.environmentReflections.brdfMaterial->GetId().Id].shader.Id].pipeline);
+        cmd.DrawIndexed(6, 36, 24, 0);
+        cmd.EndRenderPass();
 
-        if (uploadCommandBuffer != nullptr) {
-            std::vector<int> customInstanceIDs(10000);
-            for (int i = 0; i < 10000; i++) {
-                customInstanceIDs[i] = i;
-            }
-            uploadCommandBuffer->UploadBufferData(instanceBuffer, customInstanceIDs.data(), 0,
-                                                  customInstanceIDs.size() * sizeof(int));
-            uploadCommandBuffer->End();
-            renderDevice->SubmitCommandBuffer(uploadCommandBuffer);
-            uploadCommandBuffer = nullptr;
-        }
+        cmd.End();
 
-        renderDevice->SubmitCommandBuffer(cmd);
-        delete cmd;
+        renderDevice->SubmitCommandBuffer(&cmd);
 
         BakedResult result;
         result.irradianceCubeMap = irradianceCubeMap;

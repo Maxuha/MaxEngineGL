@@ -50,7 +50,7 @@ namespace Rendering {
     public:
         virtual ~IRenderDevice() = default;
 
-        virtual CommandBuffer* AllocateCommandBuffer(CommandBufferType type) = 0;
+        virtual CommandBuffer AllocateCommandBuffer(CommandBufferType type) = 0;
 
         virtual void CreateVao(VertexLayout layout) = 0;
 

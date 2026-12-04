@@ -56,14 +56,12 @@ namespace Rendering {
     };
 
     struct AttachmentDescription {
-        // TextureFormat format = TextureFormat::SRGBA;
         AttachmentType type = AttachmentType::NONE;
         AttachmentLoadOp loadOp = AttachmentLoadOp::DONT_CARE;
         AttachmentStoreOp storeOp = AttachmentStoreOp::DONT_CARE;
         Color clearColor = Color::White();
         float depthClearValue = 1.0f;
         std::optional<TextureHandle> renderTarget = { };
-        std::optional<TextureHandle> renderCubeMap = { };
     };
 
     struct RasterizerDesc {

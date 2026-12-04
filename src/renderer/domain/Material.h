@@ -6,7 +6,6 @@
 #define MAXENGINE_MATERIAL_H
 #include <any>
 #include "Shader.h"
-#include "IGLTexture.h"
 #include "Texture.h"
 
 
@@ -67,7 +66,6 @@ public:
         if (it != commonPropertiesMeta.end()) {
             const ShaderMetaProperty& meta = it->second;
             memcpy(cpuBuffer.data() + meta.offset, &value, meta.size);
-            //Apply(slot);
         }
     }
 
@@ -75,15 +73,7 @@ public:
         return shader->GetProperty(slot);
     }
 
-    void SetTexture(const std::string &slot, Rendering::IGLTexture &texture) {
-        textures[slot] = &texture;
-    }
-
-    void SetTexture(const uint32_t slot, const Rendering::Texture &texture) const;
-
-    Rendering::IGLTexture* GetTexture(const std::string &slot) const {
-        return textures.at(slot);
-    }
+    void SetTexture(uint32_t slot, const Rendering::Texture &texture) const;
 
     const std::vector<uint8_t>& GetBufferData() const  {
         return cpuBuffer;
@@ -95,17 +85,12 @@ public:
 
 private:
     MaterialHandle id{};
-    std::unordered_map<std::string, Rendering::IGLTexture*> textures;
-    //std::unordered_map<std::string, UniformValue> properties;
     std::unordered_map<std::string, ShaderMetaProperty> propertiesMeta;
-    //std::unordered_map<ShaderProperty, UniformValue> commonProperties;
     std::unordered_map<ShaderProperty, ShaderMetaProperty> commonPropertiesMeta;
     std::vector<uint8_t> cpuBuffer;
     std::string name;
 
     bool isDirty = false;
-
-
 
     void Apply(const std::string& slot);
 

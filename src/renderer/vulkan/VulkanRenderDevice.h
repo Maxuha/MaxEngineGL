@@ -42,7 +42,7 @@ namespace Rendering {
 
         ~VulkanRenderDevice() override;
 
-        CommandBuffer *AllocateCommandBuffer(CommandBufferType type) override;
+        CommandBuffer AllocateCommandBuffer(CommandBufferType type) override;
 
         void CreateVao(VertexLayout layout) override;
 
@@ -54,11 +54,11 @@ namespace Rendering {
 
         ResourceSetLayoutHandle CreateResourceSetLayout(const ResourceSetLayoutDesc &resourceSetLayoutDesc) override;
 
-        ResourceSetHandle CreateResourceSet(const ResourceSetLayoutHandle resourceSetLayoutHandle) override;
+        ResourceSetHandle CreateResourceSet(ResourceSetLayoutHandle resourceSetLayoutHandle) override;
 
-        void UpdateResourceSet(ResourceSetHandle setHandle, const uint32_t binding, const TextureHandle textureHandle) override;
+        void UpdateResourceSet(ResourceSetHandle setHandle, uint32_t binding, TextureHandle textureHandle) override;
 
-        void UpdateResourceSet(ResourceSetHandle setHandle, const uint32_t binding, const BufferHandle bufferHandle) override;
+        void UpdateResourceSet(ResourceSetHandle setHandle, uint32_t binding, BufferHandle bufferHandle) override;
 
         BufferHandle CreateBuffer(const BufferDesc &desc) override;
 
@@ -66,8 +66,7 @@ namespace Rendering {
 
         void DestroyBuffer(BufferHandle id) override;
 
-        PipelineHandle
-        CreatePipeline(const ShaderDesc &shaderDesc, const PipelineStateDesc &pipelineStateDesc) override;
+        PipelineHandle CreatePipeline(const ShaderDesc &shaderDesc, const PipelineStateDesc &pipelineStateDesc) override;
 
         void SubmitCommandBuffer(CommandBuffer *commandBuffer) override;
 

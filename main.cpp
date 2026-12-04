@@ -50,6 +50,7 @@ int main() {
     auto material2 = new Material(phongShader, 32);
     auto material3 = new Material(phongShader, 32);
     auto pbrMaterial = new Material(pbrShader, 512);
+    auto weaponMaterial = new Material(pbrShader, 512);
     auto rustedironMaterial = new Material(pbrShader, 512);
     auto rustediron2Material = new Material(pbrShader, 512);
     auto skyboxMaterial = new Material(skyboxShader, 0);
@@ -200,6 +201,11 @@ int main() {
     backpackModel2->root->GetTransform()->position = Vector3(10, 5, -8);
     backpackModel2->root->GetTransform()->rotation = Quaternion::Identity();
     backpackModel2->root->GetTransform()->scale = Vector3(0.01, 0.01, 0.01);
+
+    auto *weapon = container->Get<AssetManager>()->Import<Model>(R"(assets/models/Cerberus_by_Andrew_Maximov/Cerberus_LP.fbx)");
+    weapon->root->GetComponentsInChildren<MeshRenderer>()[0]->material = weaponMaterial;
+    weapon->root->GetTransform()->position = Vector3(5, 5, 3);
+    weapon->root->GetTransform()->scale = Vector3(0.05, 0.05, 0.05);
 
     auto *erika = container->Get<AssetManager>()->Import<Model>(R"(assets/models/Erika.fbx)");
     erika->root->GetComponentsInChildren<MeshRenderer>()[0]->material = material1;
@@ -420,6 +426,49 @@ int main() {
 
     Rendering::Texture *skybox = new Rendering::Texture(skyboxBackTextureAsset->Width, skyboxBackTextureAsset->Height, skyboxTextures);
 
+    TextureAsset *weaponDiffuseTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
+    R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Cerberus_A.tga)");
+
+    Rendering::Texture *weaponDiffuseTexture = new Rendering::Texture(
+        weaponDiffuseTextureAsset->Width, weaponDiffuseTextureAsset->Height, weaponDiffuseTextureAsset->Data);
+
+    TextureAsset *weaponMetallicTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
+    R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Cerberus_M.tga)");
+
+    Rendering::Texture *weaponMetallicTexture = new Rendering::Texture(
+        weaponMetallicTextureAsset->Width, weaponMetallicTextureAsset->Height, weaponMetallicTextureAsset->Data, Rendering::TextureFormat::RGBA);
+
+    TextureAsset *weaponNormalTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
+    R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Cerberus_N.tga)");
+
+    Rendering::Texture *weaponNormalTexture = new Rendering::Texture(
+        weaponNormalTextureAsset->Width, weaponNormalTextureAsset->Height, weaponNormalTextureAsset->Data, Rendering::TextureFormat::RGBA);
+
+    TextureAsset *weaponRoughnessTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
+   R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Cerberus_R.tga)");
+
+    Rendering::Texture *weaponRoughnessTexture = new Rendering::Texture(
+        weaponRoughnessTextureAsset->Width, weaponRoughnessTextureAsset->Height, weaponRoughnessTextureAsset->Data, Rendering::TextureFormat::RGBA);
+
+    TextureAsset *weaponAOTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
+R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Raw/Cerberus_AO.tga)");
+
+    Rendering::Texture *weaponAOTexture = new Rendering::Texture(
+        weaponAOTextureAsset->Width, weaponAOTextureAsset->Height, weaponAOTextureAsset->Data, Rendering::TextureFormat::RGBA);
+
+    weaponMaterial->SetTexture(4, *weaponDiffuseTexture);
+    weaponMaterial->SetTexture(5, *weaponNormalTexture);
+    weaponMaterial->SetTexture(6, *weaponDiffuseTexture);
+    weaponMaterial->SetTexture(7, *weaponMetallicTexture);
+    weaponMaterial->SetTexture(8, *weaponRoughnessTexture);
+    weaponMaterial->SetTexture(9, *weaponAOTexture);
+
+    weaponMaterial->SetProperty("material.shininess", 32.0f);
+    weaponMaterial->SetProperty("material.albedo", Vector3(1.0f, 1.0f, 1.0f));
+    weaponMaterial->SetProperty("material.metallic", 1.0f);
+    weaponMaterial->SetProperty("material.roughness", 1.0f);
+    weaponMaterial->SetProperty("material.ao", 1.0f);
+
     skyboxMaterial->SetTexture(3, *skybox);
     reflactionMaterial->SetTexture(3, *skybox);
     refractionMaterial->SetTexture(3, *skybox);
@@ -516,6 +565,7 @@ int main() {
     sun->GetComponent<Transform>()->position = Vector3(0, 40.0, 0);
     sun->GetComponent<Transform>()->rotation = Quaternion::FromEulerAngles(90, 0, 0);
     sun->GetComponent<Light>()->intensity = 2.5f;
+    sun->GetComponent<Light>()->castShadow = true;
 
     GameObject *light = lightFactory->SpawnSpotLight();
     light->GetComponent<Transform>()->position = Vector3(0, 6, -10);
@@ -568,25 +618,29 @@ int main() {
     bakeRequest.skyboxMaterial = skyboxMaterial;
     bakeRequest.environmentLighting.irradianceMaterial = envMaterial;
     bakeRequest.environmentLighting.clearColor = Color::White();
-    bakeRequest.environmentLighting.resolution = Rect{.x = 0, .y = 0, .width = 32, .height = 32};
+    bakeRequest.environmentLighting.resolution = Rect{.x = 0, .y = 0, .width = 512, .height = 512};
     bakeRequest.environmentReflections.prefilterMaterial = prefilterMaterial;
     bakeRequest.environmentReflections.clearColor = Color::White();
-    bakeRequest.environmentReflections.resolution = Rect{.x = 0, .y = 0, .width = 32, .height = 32};
+    bakeRequest.environmentReflections.resolution = Rect{.x = 0, .y = 0, .width = 512, .height = 512};
     bakeRequest.environmentReflections.brdfMaterial = brdfMaterial;
 
     Rendering::BakedResult bakedResult = renderer->Bake(bakeRequest);
 
-    pbrMaterial->SetTexture(12, *bakedResult.brdfTexture);
     pbrMaterial->SetTexture(10, *bakedResult.irradianceCubeMap);
     pbrMaterial->SetTexture(11, *bakedResult.prefilterCubeMap);
+    pbrMaterial->SetTexture(12, *bakedResult.brdfTexture);
 
-    rustedironMaterial->SetTexture(12, *bakedResult.brdfTexture);
     rustedironMaterial->SetTexture(10, *bakedResult.irradianceCubeMap);
     rustedironMaterial->SetTexture(11, *bakedResult.prefilterCubeMap);
+    rustedironMaterial->SetTexture(12, *bakedResult.brdfTexture);
 
-    rustediron2Material->SetTexture(12, *bakedResult.brdfTexture);
     rustediron2Material->SetTexture(10, *bakedResult.irradianceCubeMap);
     rustediron2Material->SetTexture(11, *bakedResult.prefilterCubeMap);
+    rustediron2Material->SetTexture(12, *bakedResult.brdfTexture);
+
+    weaponMaterial->SetTexture(10, *bakedResult.irradianceCubeMap);
+    weaponMaterial->SetTexture(11, *bakedResult.prefilterCubeMap);
+    weaponMaterial->SetTexture(12, *bakedResult.brdfTexture);
 
     auto *scene = new Scene(camera);
     scene->Add(cube1);
@@ -599,6 +653,7 @@ int main() {
     scene->Add(backpackModel->root);
     scene->Add(backpackModel2->root);
     scene->Add(brickwall);
+    scene->Add(weapon->root);
       // scene->Add(cameraGO);
 
     scene->Add(ambientLight);

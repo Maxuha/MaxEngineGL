@@ -6,7 +6,6 @@
 #define MAXENGINE_TEXTUREINPORTER_H
 
 #include <string>
-#include "../renderer/domain/IGLTexture.h"
 #include "model/TextureAsset.h"
 
 
