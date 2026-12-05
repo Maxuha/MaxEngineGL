@@ -158,6 +158,10 @@ void main()
     vec3 viewDirTangentSpace = normalize(transpose(TBN) * viewDir);
     vec2 texCoords = parallaxMapping(TexCoord, viewDirTangentSpace);
 
+    float a = texture(diffuse, texCoords).a;
+
+    if (a < 0.5) discard;
+
     vec3 diffTex = texture(diffuse, texCoords).rgb;
     vec3 specTex = texture(specular, texCoords).rgb;
     vec3 normal = texture(normalMap, texCoords).rgb;

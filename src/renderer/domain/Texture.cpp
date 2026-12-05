@@ -104,6 +104,7 @@ namespace Rendering {
         request.Filter = filter;
         request.MipLevels = mipLevels;
         request.useMipMaps = mipLevels > 1;
+        request.Type = TextureType::Cube;
 
         id = DIContainer::GetInstance().Get<IRenderer>()->CreateTexture(request, data);
     }

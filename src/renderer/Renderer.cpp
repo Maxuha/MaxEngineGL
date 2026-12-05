@@ -831,23 +831,23 @@ namespace Rendering {
         cmd.BindIndexBuffer(staticMeshes.indexBuffer);
         cmd.DrawIndexed(36, 0, 0, 0, 6);
         cmd.EndRenderPass();
-        // cmd.End();
-        //
-        // renderDevice->SubmitCommandBuffer(&cmd);
+        cmd.End();
+
+        renderDevice->SubmitCommandBuffer(&cmd);
 
         //prefilter
         std::vector<uint8_t> cpuBuffer;
         cpuBuffer.resize(sizeof(float) * maxMipLevels);
         for (int mip = 0; mip < maxMipLevels; mip++) {
-            // cmd = renderDevice->AllocateCommandBuffer(CommandBufferType::Graphics);
-            //
-            // cmd.Begin();
+            cmd = renderDevice->AllocateCommandBuffer(CommandBufferType::Graphics);
+
+            cmd.Begin();
 
             const float roughness = static_cast<float>(mip) / static_cast<float>(maxMipLevels);
 
             memcpy(cpuBuffer.data() + mip * sizeof(float), &roughness, sizeof(float));
 
-            request.environmentReflections.prefilterMaterial->SetProperty("roughness", roughness);
+           // request.environmentReflections.prefilterMaterial->SetProperty("roughness", roughness);
             cmd.UploadBufferData(materials[request.environmentReflections.prefilterMaterial->GetId().Id].ubo,
                                  cpuBuffer.data() + (mip * sizeof(float)), 0,
                                  sizeof(float));
@@ -859,15 +859,15 @@ namespace Rendering {
             cmd.DrawIndexed(36, 0, 0, 0, 6);
             cmd.EndRenderPass();
 
-            // cmd.End();
-            //
-            // renderDevice->SubmitCommandBuffer(&cmd);
+            cmd.End();
+
+            renderDevice->SubmitCommandBuffer(&cmd);
         }
 
         // //brdf
-        // cmd = renderDevice->AllocateCommandBuffer(CommandBufferType::Graphics);
-        //
-        // cmd.Begin();
+        cmd = renderDevice->AllocateCommandBuffer(CommandBufferType::Graphics);
+
+        cmd.Begin();
 
         cmd.BeginRenderPass(brdfRenderPass);
         cmd.BindPipeline(shaders[materials[request.environmentReflections.brdfMaterial->GetId().Id].shader.Id].pipeline);

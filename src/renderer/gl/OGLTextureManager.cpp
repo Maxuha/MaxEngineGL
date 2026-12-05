@@ -29,12 +29,12 @@ namespace Rendering {
 
         if (data) {
             UploadData(textureHandle, request.Width, request.Height, request.Format, data);
+        }
 
-            const bool useMipMaps = request.useMipMaps && request.MipLevels > 1;
+        const bool useMipMaps = request.useMipMaps && request.MipLevels > 1;
 
-            if (useMipMaps) {
-                glGenerateTextureMipmap(texture.Id);
-            }
+        if (useMipMaps) {
+            glGenerateTextureMipmap(texture.Id);
         }
 
         return textureHandle;
@@ -49,12 +49,12 @@ namespace Rendering {
 
         if (datas.size() > 0) {
             UploadData(textureHandle, request.Width, request.Height, request.Format, datas);
+        }
 
-            const bool useMipMaps = request.useMipMaps && request.MipLevels > 1;
+        const bool useMipMaps = request.useMipMaps && request.MipLevels > 1;
 
-            if (useMipMaps) {
-                glGenerateTextureMipmap(texture.Id);
-            }
+        if (useMipMaps) {
+            glGenerateTextureMipmap(texture.Id);
         }
 
         return textureHandle;

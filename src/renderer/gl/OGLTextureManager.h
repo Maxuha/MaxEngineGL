@@ -60,6 +60,8 @@ namespace Rendering {
                 case TextureFormat::DEPTH: return GL_DEPTH_COMPONENT;
                 case TextureFormat::RG16F:
                     return GL_RG;
+                case TextureFormat::RGB16F:
+                    return GL_RGB;
                 case TextureFormat::UNDEFINED:
                     break;
             }

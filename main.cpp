@@ -424,7 +424,14 @@ int main() {
         skyboxBottomTextureAsset->Data, skyboxFrontTextureAsset->Data, skyboxBackTextureAsset->Data
     };
 
-    Rendering::Texture *skybox = new Rendering::Texture(skyboxBackTextureAsset->Width, skyboxBackTextureAsset->Height, skyboxTextures);
+    Rendering::Texture *skybox = new Rendering::Texture(
+        skyboxBackTextureAsset->Width,
+        skyboxBackTextureAsset->Height,
+        Rendering::TextureWrap::Clamp,
+        Rendering::TextureFilter::Trilinear,
+        Rendering::TextureFormat::SRGBA,
+        5,
+        skyboxTextures);
 
     TextureAsset *weaponDiffuseTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
     R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Cerberus_A.tga)");
