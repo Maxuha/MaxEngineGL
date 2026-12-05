@@ -33,7 +33,9 @@ int main() {
     AssetManager *assetManager = container->Get<AssetManager>();
 
     auto pbrShader = assetManager->Import<Shader>("pbr/pbr", {{"renderFace", "Both"}});
-    auto phongShader0 = assetManager->Import<Shader>("phong/phong", {{"renderFace", "Both"}, {"fillMode", "wireframe"}});
+    auto phongShader0 = assetManager->Import<Shader>("phong/phong", {
+                                                         {"renderFace", "Both"}, {"fillMode", "wireframe"}
+                                                     });
     auto phongShader = assetManager->Import<Shader>("phong/phong", {{"renderFace", "Both"}});
     auto depthShader = assetManager->Import<Shader>("depth/depth", {{"renderFace", "Front"}, {"isDepthOnly", "true"}});
     auto skyboxShader = assetManager->Import<Shader>("skybox/skybox", {{"renderFace", "Both"}});
@@ -56,92 +58,24 @@ int main() {
     auto skyboxMaterial = new Material(skyboxShader, 0);
     auto reflactionMaterial = new Material(reflactionShader, 0);
     auto refractionMaterial = new Material(refractionShader, 0);
-    auto envMaterial = new Material(envShader, 512, "Env Material");
+    auto irradianceMaterial = new Material(envShader, 512, "Env Material");
     auto prefilterMaterial = new Material(prefilterShader, 512, "Prefilter Material");
     auto brdfMaterial = new Material(brdfShader, 512, "BRDF Material");
 
     renderer->SetSkyboxMaterial(*skyboxMaterial);
 
-    auto *camera = new FPSCamera(60, 0.03, 100,  16.0f / 9.0f);
+    auto *camera = new FPSCamera(60, 0.03, 100, 16.0f / 9.0f);
     camera->GetTransform()->position = Vector3(0, 0, 0);
     camera->GetTransform()->rotation = Quaternion::Identity();
     camera->Start();
 
-    const auto envCube = Cube::BuildCube();
-    envCube->GetComponent<MeshRenderer>()->material = envMaterial;
-    envCube->GetComponent<Transform>()->position = Vector3(0.0f, 0.0f, 0.0f);
+    const auto irredianceCube = Cube::BuildCube();
+    irredianceCube->GetComponent<MeshRenderer>()->material = irradianceMaterial;
+    irredianceCube->GetComponent<Transform>()->position = Vector3(0.0f, 0.0f, 0.0f);
 
     const auto brdfPlane = Plane::BuildPlane();
     brdfPlane->GetComponent<MeshRenderer>()->material = brdfMaterial;
     brdfPlane->GetComponent<Transform>()->position = Vector3(0.0f, 0.0f, 0.0f);
-
-    //   float angle2 = 0;
-    // Quaternion rot = Quaternion::FromEulerAngles(0, angle2, 0);
-    // Vector3 dir = Vector3(rot.ToMatrix4x4().GetColumn(2).x, rot.ToMatrix4x4().GetColumn(2).y, rot.ToMatrix4x4().GetColumn(2).z).Normalize();
-    //
-    // auto eye = Vector3(0, 0, 0);
-    // const Matrix4x4 vp = Matrix4x4::Perspective(60, 16.0f / 9.0f, 0.03, 100) * Matrix4x4::LookAt(eye, eye + Vector3::Forward(), Vector3::Up());
-    //
-    // Matrix4x4 persp = Matrix4x4::Perspective(60, 16.0f / 9.0f, 0.03, 100);
-    //
-    // std::cout << "matrix: " << persp << std::endl;
-    //
-    // PlaneM* planes = vp.GetPlanes();
-    //
-    // Vector3 A = Vector3(-1, -1, 0);
-    // Vector3 B = Vector3(1, -1, 0);
-    // Vector3 C = Vector3(-1, 1, 0);
-    // Vector3 D = Vector3(1, 1, 0);
-    //
-    // Vector3 E = Vector3(-1, -1, 1);
-    // Vector3 F = Vector3(1, -1, 1);
-    // Vector3 G = Vector3(-1, 1, 1);
-    // Vector3 H = Vector3(1, 1, 1);
-    //
-    // std::cout << "A: " << (vp.Inverse() * A) << std::endl;
-    //
-    // A = (vp.Inverse() * A);
-    // B = (vp.Inverse() * B);
-    // C = (vp.Inverse() * C);
-    // D = (vp.Inverse() * D);
-    // E = (vp.Inverse() * E);
-    // F = (vp.Inverse() * F);
-    // G = (vp.Inverse() * G);
-    // H = (vp.Inverse() * H);
-    //
-    // std::vector<Vertex> vertices ;
-    //
-    // vertices.push_back({ .position = Vector3(A.x, A.y, A.z) });
-    // vertices.push_back({ .position = Vector3(B.x, B.y, B.z) });
-    // vertices.push_back({ .position = Vector3(C.x, C.y, C.z) });
-    // vertices.push_back({ .position = Vector3(D.x, D.y, D.z) });
-    //
-    // vertices.push_back({ .position = Vector3(E.x, E.y, E.z) });
-    // vertices.push_back({ .position = Vector3(F.x, F.y, F.z) });
-    // vertices.push_back({ .position = Vector3(G.x, G.y, G.z) });
-    // vertices.push_back({ .position = Vector3(H.x, H.y, H.z) });
-    //
-    // std::vector<uint16_t> indices = {
-    //     0, 2, 4, 4, 6, 2,
-    //     1, 5, 3, 3, 7, 5,
-    //     2, 3, 6, 6, 7, 3,
-    //     0, 1, 4, 4, 5, 1
-    // };
-    //
-    // for (auto vertex : vertices) {
-    //     std::cout << vertex.position << std::endl;
-    // }
-    //
-    // Mesh* cameraMesh = renderer->CreateMesh(vertices, indices);
-    // const std::shared_ptr<Mesh> sharedMesh(cameraMesh);
-    // GameObject *cameraGO = new GameObject("Camera");
-    // cameraGO->AddComponent<MeshRenderer>();
-    // cameraGO->GetComponent<MeshRenderer>()->mesh = sharedMesh;
-    // cameraGO->GetComponent<MeshRenderer>()->material = material0;
-    // cameraGO->AddComponent<Transform>();
-    // cameraGO->GetTransform()->position = Vector3(8, 3, 0);
-    // cameraGO->GetTransform()->rotation = Quaternion::Identity();
-    // cameraGO->GetTransform()->scale = Vector3(1, 1, 1);
 
     const auto cube1 = Cube::BuildCube();
     cube1->GetComponent<MeshRenderer>()->material = material1;
@@ -154,6 +88,10 @@ int main() {
     const auto cube3 = Cube::BuildCube();
     cube3->GetComponent<MeshRenderer>()->material = refractionMaterial;
     cube3->GetComponent<Transform>()->position = Vector3(7, 4.0f, 8.0f);
+
+    const auto cube4 = Cube::BuildCube();
+    cube4->GetComponent<MeshRenderer>()->material = rustedironMaterial;
+    cube4->GetComponent<Transform>()->position = Vector3(12, 4.0f, 4.0f);
 
     const auto prefilterCube = Cube::BuildCube();
     prefilterCube->GetComponent<MeshRenderer>()->material = prefilterMaterial;
@@ -202,7 +140,8 @@ int main() {
     backpackModel2->root->GetTransform()->rotation = Quaternion::Identity();
     backpackModel2->root->GetTransform()->scale = Vector3(0.01, 0.01, 0.01);
 
-    auto *weapon = container->Get<AssetManager>()->Import<Model>(R"(assets/models/Cerberus_by_Andrew_Maximov/Cerberus_LP.fbx)");
+    auto *weapon = container->Get<AssetManager>()->Import<Model>(
+        R"(assets/models/Cerberus_by_Andrew_Maximov/Cerberus_LP.fbx)");
     weapon->root->GetComponentsInChildren<MeshRenderer>()[0]->material = weaponMaterial;
     weapon->root->GetTransform()->position = Vector3(5, 5, 3);
     weapon->root->GetTransform()->scale = Vector3(0.05, 0.05, 0.05);
@@ -224,14 +163,16 @@ int main() {
 
     Rendering::Texture *toyBoxDispTexture = new Rendering::Texture(toyBoxDispTextureAsset->Width,
                                                                    toyBoxDispTextureAsset->Height,
-                                                                   toyBoxDispTextureAsset->Data, Rendering::TextureFormat::RGBA);
+                                                                   toyBoxDispTextureAsset->Data,
+                                                                   Rendering::TextureFormat::RGBA);
 
     TextureAsset *toyBoxNormalTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
         R"(assets/models/brickwall/toy_box_normal.png)");
 
     Rendering::Texture *toyBoxNormalTexture = new Rendering::Texture(toyBoxNormalTextureAsset->Width,
                                                                      toyBoxNormalTextureAsset->Height,
-                                                                     toyBoxNormalTextureAsset->Data, Rendering::TextureFormat::RGBA);
+                                                                     toyBoxNormalTextureAsset->Data,
+                                                                     Rendering::TextureFormat::RGBA);
 
     TextureAsset *rustedironDiffuseTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
         R"(assets/models/rustediron/rustediron2_basecolor.png)");
@@ -251,7 +192,8 @@ int main() {
         R"(assets/models/rustediron/rustediron2_normal.png)");
 
     Rendering::Texture *rustedironNormalTexture = new Rendering::Texture(
-        rustedironNormalTextureAsset->Width, rustedironNormalTextureAsset->Height, rustedironNormalTextureAsset->Data, Rendering::TextureFormat::RGBA);
+        rustedironNormalTextureAsset->Width, rustedironNormalTextureAsset->Height, rustedironNormalTextureAsset->Data,
+        Rendering::TextureFormat::RGBA);
 
     TextureAsset *rustedironRoughnessTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
         R"(assets/models/rustediron/rustediron2_roughness.png)");
@@ -299,27 +241,31 @@ int main() {
         R"(assets/models/Survival_BackPack_2/1001_metallic.jpg)");
 
     Rendering::Texture *backpackSpecularTexture = new Rendering::Texture(
-        backpackSpecularTextureAsset->Width, backpackSpecularTextureAsset->Height, backpackSpecularTextureAsset->Data, Rendering::TextureFormat::RGBA);
+        backpackSpecularTextureAsset->Width, backpackSpecularTextureAsset->Height, backpackSpecularTextureAsset->Data,
+        Rendering::TextureFormat::RGBA);
 
     TextureAsset *backpackRougnessTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
         R"(assets/models/Survival_BackPack_2/1001_roughness.jpg)");
 
     Rendering::Texture *backpackRougnessTexture = new Rendering::Texture(
-        backpackRougnessTextureAsset->Width, backpackRougnessTextureAsset->Height, backpackRougnessTextureAsset->Data, Rendering::TextureFormat::RGBA);
+        backpackRougnessTextureAsset->Width, backpackRougnessTextureAsset->Height, backpackRougnessTextureAsset->Data,
+        Rendering::TextureFormat::RGBA);
 
     TextureAsset *backpackAOTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
         R"(assets/models/Survival_BackPack_2/1001_AO.jpg)");
 
     Rendering::Texture *backpackAOTexture = new Rendering::Texture(backpackAOTextureAsset->Width,
                                                                    backpackAOTextureAsset->Height,
-                                                                   backpackAOTextureAsset->Data, Rendering::TextureFormat::RGBA);
+                                                                   backpackAOTextureAsset->Data,
+                                                                   Rendering::TextureFormat::RGBA);
 
     TextureAsset *backpackNormalTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
         R"(assets/models/Survival_BackPack_2/1001_normal.png)");
 
     Rendering::Texture *backpackNormalTexture = new Rendering::Texture(backpackNormalTextureAsset->Width,
                                                                        backpackNormalTextureAsset->Height,
-                                                                       backpackNormalTextureAsset->Data, Rendering::TextureFormat::RGBA);
+                                                                       backpackNormalTextureAsset->Data,
+                                                                       Rendering::TextureFormat::RGBA);
 
     TextureAsset *brickwallDiffuseTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
         R"(assets/models/brickwall/brickwall_diffuse.jpg)");
@@ -332,21 +278,24 @@ int main() {
 
     Rendering::Texture *brickwallNormalTexture = new Rendering::Texture(brickwallNormalTextureAsset->Width,
                                                                         brickwallNormalTextureAsset->Height,
-                                                                        brickwallNormalTextureAsset->Data, Rendering::TextureFormat::RGBA);
+                                                                        brickwallNormalTextureAsset->Data,
+                                                                        Rendering::TextureFormat::RGBA);
 
     TextureAsset *brickwallHeightTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
         R"(assets/models/brickwall/brickwall_height.jpg)");
 
     Rendering::Texture *brickwallHeightTexture = new Rendering::Texture(brickwallHeightTextureAsset->Width,
                                                                         brickwallHeightTextureAsset->Height,
-                                                                        brickwallHeightTextureAsset->Data, Rendering::TextureFormat::RGBA);
+                                                                        brickwallHeightTextureAsset->Data,
+                                                                        Rendering::TextureFormat::RGBA);
 
     TextureAsset *defaultNormalTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
         R"(assets/models/brickwall/default_normal.jpg)");
 
     Rendering::Texture *defaultNormalTexture = new Rendering::Texture(defaultNormalTextureAsset->Width,
                                                                       defaultNormalTextureAsset->Height,
-                                                                      defaultNormalTextureAsset->Data, Rendering::TextureFormat::RGBA);
+                                                                      defaultNormalTextureAsset->Data,
+                                                                      Rendering::TextureFormat::RGBA);
 
     TextureAsset *diffuseTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
         R"(assets/models/glove/texture/wood_with_steel_diffuse.png)");
@@ -358,14 +307,16 @@ int main() {
         R"(assets/models/glove/texture/wood_with_steel_normal.jpg)");
 
     Rendering::Texture *normalTexture = new Rendering::Texture(normalTextureAsset->Width, normalTextureAsset->Height,
-                                                               normalTextureAsset->Data, Rendering::TextureFormat::RGBA);
+                                                               normalTextureAsset->Data,
+                                                               Rendering::TextureFormat::RGBA);
 
     TextureAsset *specularTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
         R"(assets/models/glove/texture/wood_with_steel_specular.png)");
 
     Rendering::Texture *specularTexture = new Rendering::Texture(specularTextureAsset->Width,
                                                                  specularTextureAsset->Height,
-                                                                 specularTextureAsset->Data, Rendering::TextureFormat::RGBA);
+                                                                 specularTextureAsset->Data,
+                                                                 Rendering::TextureFormat::RGBA);
 
     TextureAsset *houseTextureAsset1 = container->Get<AssetManager>()->Import<TextureAsset>(
         R"(assets/models/autumn-house/textures/House_texture_01_00.png)");
@@ -401,17 +352,14 @@ int main() {
     TextureAsset *skyboxRightTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
         R"(assets/textures/skybox/right.jpg)");
 
-
     TextureAsset *skyboxLeftTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
         R"(assets/textures/skybox/left.jpg)");
 
     TextureAsset *skyboxTopTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
         R"(assets/textures/skybox/top.jpg)");
 
-
     TextureAsset *skyboxBottomTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
         R"(assets/textures/skybox/bottom.jpg)");
-
 
     TextureAsset *skyboxFrontTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
         R"(assets/textures/skybox/front.jpg)");
@@ -431,37 +379,42 @@ int main() {
         Rendering::TextureFilter::Trilinear,
         Rendering::TextureFormat::SRGBA,
         5,
-        skyboxTextures);
+        skyboxTextures
+    );
 
     TextureAsset *weaponDiffuseTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
-    R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Cerberus_A.tga)");
+        R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Cerberus_A.tga)");
 
     Rendering::Texture *weaponDiffuseTexture = new Rendering::Texture(
         weaponDiffuseTextureAsset->Width, weaponDiffuseTextureAsset->Height, weaponDiffuseTextureAsset->Data);
 
     TextureAsset *weaponMetallicTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
-    R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Cerberus_M.tga)");
+        R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Cerberus_M.tga)");
 
     Rendering::Texture *weaponMetallicTexture = new Rendering::Texture(
-        weaponMetallicTextureAsset->Width, weaponMetallicTextureAsset->Height, weaponMetallicTextureAsset->Data, Rendering::TextureFormat::RGBA);
+        weaponMetallicTextureAsset->Width, weaponMetallicTextureAsset->Height, weaponMetallicTextureAsset->Data,
+        Rendering::TextureFormat::RGBA);
 
     TextureAsset *weaponNormalTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
-    R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Cerberus_N.tga)");
+        R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Cerberus_N.tga)");
 
     Rendering::Texture *weaponNormalTexture = new Rendering::Texture(
-        weaponNormalTextureAsset->Width, weaponNormalTextureAsset->Height, weaponNormalTextureAsset->Data, Rendering::TextureFormat::RGBA);
+        weaponNormalTextureAsset->Width, weaponNormalTextureAsset->Height, weaponNormalTextureAsset->Data,
+        Rendering::TextureFormat::RGBA);
 
     TextureAsset *weaponRoughnessTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
-   R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Cerberus_R.tga)");
+        R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Cerberus_R.tga)");
 
     Rendering::Texture *weaponRoughnessTexture = new Rendering::Texture(
-        weaponRoughnessTextureAsset->Width, weaponRoughnessTextureAsset->Height, weaponRoughnessTextureAsset->Data, Rendering::TextureFormat::RGBA);
+        weaponRoughnessTextureAsset->Width, weaponRoughnessTextureAsset->Height, weaponRoughnessTextureAsset->Data,
+        Rendering::TextureFormat::RGBA);
 
     TextureAsset *weaponAOTextureAsset = container->Get<AssetManager>()->Import<TextureAsset>(
-R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Raw/Cerberus_AO.tga)");
+        R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Raw/Cerberus_AO.tga)");
 
     Rendering::Texture *weaponAOTexture = new Rendering::Texture(
-        weaponAOTextureAsset->Width, weaponAOTextureAsset->Height, weaponAOTextureAsset->Data, Rendering::TextureFormat::RGBA);
+        weaponAOTextureAsset->Width, weaponAOTextureAsset->Height, weaponAOTextureAsset->Data,
+        Rendering::TextureFormat::RGBA);
 
     weaponMaterial->SetTexture(4, *weaponDiffuseTexture);
     weaponMaterial->SetTexture(5, *weaponNormalTexture);
@@ -479,7 +432,7 @@ R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Raw/Cerberus_AO.tga)");
     skyboxMaterial->SetTexture(3, *skybox);
     reflactionMaterial->SetTexture(3, *skybox);
     refractionMaterial->SetTexture(3, *skybox);
-    envMaterial->SetTexture(1, *skybox);
+    irradianceMaterial->SetTexture(1, *skybox);
     prefilterMaterial->SetTexture(1, *skybox);
 
     houseModel->materials[0].SetTexture(4, *houseTexture2);
@@ -551,7 +504,7 @@ R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Raw/Cerberus_AO.tga)");
 
     rustediron2Material->SetTexture(4, *rustediron2DiffuseTexture);
     rustediron2Material->SetTexture(5, *rustediron2NormalTexture);
-    rustediron2Material->SetTexture(6, *rustediron2DiffuseTexture);
+    rustediron2Material->SetTexture(6, *weaponDiffuseTexture);
     rustediron2Material->SetTexture(7, *rustediron2MetallicTexture);
     rustediron2Material->SetTexture(8, *rustediron2RoughnessTexture);
     rustediron2Material->SetTexture(9, *backpackAOTexture);
@@ -609,8 +562,8 @@ R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Raw/Cerberus_AO.tga)");
     lamp3->GetComponent<PointLight>()->SetRange(10.0f);
 
     Rendering::DrawCall draw_call = Rendering::DrawCall{
-        ._mesh = envCube->GetComponent<MeshRenderer>()->mesh.get(),
-        .material = envCube->GetComponent<MeshRenderer>()->material, .transform = envCube->GetTransform()
+        ._mesh = irredianceCube->GetComponent<MeshRenderer>()->mesh.get(),
+        .material = irredianceCube->GetComponent<MeshRenderer>()->material, .transform = irredianceCube->GetTransform()
     };
     Rendering::DrawCall prefilter_draw_call = Rendering::DrawCall{
         ._mesh = prefilterCube->GetComponent<MeshRenderer>()->mesh.get(),
@@ -623,7 +576,7 @@ R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Raw/Cerberus_AO.tga)");
 
     Rendering::BakeRequest bakeRequest;
     bakeRequest.skyboxMaterial = skyboxMaterial;
-    bakeRequest.environmentLighting.irradianceMaterial = envMaterial;
+    bakeRequest.environmentLighting.irradianceMaterial = irradianceMaterial;
     bakeRequest.environmentLighting.clearColor = Color::White();
     bakeRequest.environmentLighting.resolution = Rect{.x = 0, .y = 0, .width = 512, .height = 512};
     bakeRequest.environmentReflections.prefilterMaterial = prefilterMaterial;
@@ -653,6 +606,7 @@ R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Raw/Cerberus_AO.tga)");
     scene->Add(cube1);
     scene->Add(cube2);
     scene->Add(cube3);
+    scene->Add(cube4);
     scene->Add(rustediron);
     scene->Add(rustediron2);
     // scene->Add(erika->root);
@@ -661,7 +615,7 @@ R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Raw/Cerberus_AO.tga)");
     scene->Add(backpackModel2->root);
     scene->Add(brickwall);
     scene->Add(weapon->root);
-      // scene->Add(cameraGO);
+    // scene->Add(cameraGO);
 
     scene->Add(ambientLight);
     scene->Add(sun);
@@ -688,9 +642,8 @@ R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Raw/Cerberus_AO.tga)");
         ambientLight->GetComponent<Light>()->Update(delta_time);
 
         // cameraGO->GetComponent<Transform>()->rotation =  Quaternion::FromEulerAngles(0, angle, 0);
-         // cameraGO->GetComponent<Transform>()->position = camera->GetTransform()->position;
-         // cameraGO->GetComponent<Transform>()->rotation = camera->GetTransform()->rotation;
-
+        // cameraGO->GetComponent<Transform>()->position = camera->GetTransform()->position;
+        // cameraGO->GetComponent<Transform>()->rotation = camera->GetTransform()->rotation;
 
         // sun->GetComponent<Transform>()->RotatePitch(delta_time * 30);
 
@@ -705,7 +658,6 @@ R"(assets/models/Cerberus_by_Andrew_Maximov/Textures/Raw/Cerberus_AO.tga)");
             rustediron->GetComponent<Transform>()->Up().z, angle);
         rustediron->GetComponent<Transform>()->rotation = Quaternion::FromEulerAngles(0, angle, 0);
         angle += 30 * delta_time;
-        //angle -= .1;
 
         renderer->BeginFrame(*camera);
         renderer->Render(*scene);

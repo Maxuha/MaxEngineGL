@@ -23,7 +23,7 @@ float DistributionGGX(vec3 N, vec3 H, float roughness)
     float denom = (NdotH2 * (a2 - 1.0) + 1.0);
     denom = PI * denom * denom;
 
-    return nom / denom;
+    return nom / max(denom, 0.0000001);
 }
 
 float RadicalInverse_VdC(uint bits)
@@ -68,6 +68,14 @@ void main()
 {
     vec3 N = normalize(FragPos);
 
+    if (roughness <= 0.001)
+    {
+        vec3 color = textureLod(envMap, N, 0.0).rgb;
+        if (any(isnan(color)) || any(isinf(color))) color = vec3(0.0);
+        FragColor = vec4(color, 1.0);
+        return;
+    }
+
     // make the simplifying assumption that V equals R equals the normal
     vec3 R = N;
     vec3 V = R;
@@ -96,14 +104,20 @@ void main()
             float saTexel  = 4.0 * PI / (6.0 * resolution * resolution);
             float saSample = 1.0 / (float(SAMPLE_COUNT) * pdf + 0.0001);
 
-            float mipLevel = roughness == 0.0 ? 0.0 : 0.5 * log2(saSample / saTexel);
+            float mipLevel = max(0.0, 0.5 * log2(saSample / saTexel));
 
-            prefilteredColor += textureLod(envMap, L, mipLevel).rgb * NdotL;
-            totalWeight      += NdotL;
+            vec3 envColor = textureLod(envMap, L, mipLevel).rgb;
+
+            if (!any(isnan(envColor)) && !any(isinf(envColor)))
+            {
+                envColor = min(envColor, vec3(500.0));
+                prefilteredColor += envColor * NdotL;
+                totalWeight      += NdotL;
+            }
         }
     }
 
-    prefilteredColor = prefilteredColor / totalWeight;
+    prefilteredColor = totalWeight > 0.0 ? (prefilteredColor / totalWeight) : vec3(0.0);
 
     FragColor = vec4(prefilteredColor, 1.0);
 }

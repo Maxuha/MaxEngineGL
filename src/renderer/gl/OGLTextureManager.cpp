@@ -31,7 +31,7 @@ namespace Rendering {
             UploadData(textureHandle, request.Width, request.Height, request.Format, data);
         }
 
-        const bool useMipMaps = request.useMipMaps && request.MipLevels > 1;
+        const bool useMipMaps = request.MipLevels > 1;
 
         if (useMipMaps) {
             glGenerateTextureMipmap(texture.Id);
@@ -51,7 +51,7 @@ namespace Rendering {
             UploadData(textureHandle, request.Width, request.Height, request.Format, datas);
         }
 
-        const bool useMipMaps = request.useMipMaps && request.MipLevels > 1;
+        const bool useMipMaps = request.MipLevels > 1;
 
         if (useMipMaps) {
             glGenerateTextureMipmap(texture.Id);

@@ -169,14 +169,12 @@ namespace Rendering {
         const TextureHandle textureHandle = textureManager->CreateTexture(desc, initialData);
         OGLTexture &texture = textureManager->GetTexture(textureHandle);
 
-        // if (desc.Format == TextureFormat::DEPTH) {
         GLuint fbo;
         glCreateFramebuffers(1, &fbo);
         glBindFramebuffer(GL_FRAMEBUFFER, fbo);
         // glNamedFramebufferTexture(fbo, GL_COLOR_ATTACHMENT0, texture.Id, 0);
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         texture.fbo = fbo;
-        // }
 
         return textureHandle;
     }

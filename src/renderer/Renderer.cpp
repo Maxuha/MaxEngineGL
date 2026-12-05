@@ -316,7 +316,9 @@ namespace Rendering {
         MaterialData data;
         data.shader = shaderHandle;
 
-        if (materialDesc.bufferSize != 0) {
+        const bool hasBuffer = materialDesc.bufferSize != 0;
+
+        if (hasBuffer) {
             BufferDesc bufferDesc;
             bufferDesc.size = materialDesc.bufferSize;
             bufferDesc.usage = BufferUsage::Uniform;
@@ -331,7 +333,7 @@ namespace Rendering {
 
         materials.push_back(data);
 
-        if (materialDesc.bufferSize != 0) {
+        if (hasBuffer) {
             BindBufferToMaterial(handle, 3, data.ubo);
             BindTextureToMaterial(handle, 6, shadowTexture);
         }
@@ -690,7 +692,6 @@ namespace Rendering {
 
         uploadCommandBuffer.End();
         renderDevice->SubmitCommandBuffer(&uploadCommandBuffer);
-
         renderDevice->SubmitCommandBuffer(&cmd);
     }
 
@@ -707,7 +708,7 @@ namespace Rendering {
         auto irradianceColor = AttachmentDescription{
             .type = AttachmentType::COLOR,
             .loadOp = AttachmentLoadOp::CLEAR,
-            .storeOp = AttachmentStoreOp::DONT_CARE,
+            .storeOp = AttachmentStoreOp::STORE,
             .clearColor = request.environmentLighting.clearColor,
             .renderTarget = irradianceCubeMap->GetId()
         };
@@ -731,7 +732,7 @@ namespace Rendering {
         auto prefilterColor = AttachmentDescription{
             .type = AttachmentType::COLOR,
             .loadOp = AttachmentLoadOp::CLEAR,
-            .storeOp = AttachmentStoreOp::DONT_CARE,
+            .storeOp = AttachmentStoreOp::STORE,
             .clearColor = request.environmentReflections.clearColor,
             .renderTarget = prefilterCubeMap->GetId()
         };
@@ -757,12 +758,12 @@ namespace Rendering {
             prefilterRenderPasses.push_back(prefilterRenderPass);
         }
 
-        auto brdfTexture = new Texture(512, 512, TextureType::Texture2D);
+        auto brdfTexture = new Texture(512, 512, TextureWrap::Clamp, TextureFilter::Bilinear, TextureFormat::RG16F, 1, TextureType::Texture2D);
 
         auto brdfColor = AttachmentDescription{
             .type = AttachmentType::COLOR,
             .loadOp = AttachmentLoadOp::CLEAR,
-            .storeOp = AttachmentStoreOp::DONT_CARE,
+            .storeOp = AttachmentStoreOp::STORE,
             .clearColor = request.environmentLighting.clearColor,
             .renderTarget = brdfTexture->GetId()
         };
@@ -770,7 +771,7 @@ namespace Rendering {
         auto brdfDepth = AttachmentDescription{
             .type = AttachmentType::DEPTH,
             .loadOp = AttachmentLoadOp::CLEAR,
-            .storeOp = AttachmentStoreOp::DONT_CARE
+            .storeOp = AttachmentStoreOp::STORE
         };
 
         const auto brdfRenderPass = RenderPass{
@@ -843,19 +844,26 @@ namespace Rendering {
 
             cmd.Begin();
 
-            const float roughness = static_cast<float>(mip) / static_cast<float>(maxMipLevels);
+            const float roughness = static_cast<float>(mip) / static_cast<float>(maxMipLevels - 1);
 
             memcpy(cpuBuffer.data() + mip * sizeof(float), &roughness, sizeof(float));
 
-           // request.environmentReflections.prefilterMaterial->SetProperty("roughness", roughness);
+            // request.environmentReflections.prefilterMaterial->SetProperty("roughness", roughness);
             cmd.UploadBufferData(materials[request.environmentReflections.prefilterMaterial->GetId().Id].ubo,
                                  cpuBuffer.data() + (mip * sizeof(float)), 0,
                                  sizeof(float));
             cmd.BeginRenderPass(prefilterRenderPasses[mip]);
-            cmd.BindPipeline(shaders[materials[request.environmentReflections.prefilterMaterial->GetId().Id].shader.Id].pipeline);
+            cmd.BindPipeline(
+                shaders[materials[request.environmentReflections.prefilterMaterial->GetId().Id].shader.Id].pipeline);
+            cmd.BindResourceSet(cameraBoxResourceSet,
+                                shaders[materials[request.environmentReflections.prefilterMaterial->GetId().Id].shader.
+                                    Id].pipeline, 0);
             cmd.BindResourceSet(materials[request.environmentReflections.prefilterMaterial->GetId().Id].resourceSet,
                                 shaders[materials[request.environmentReflections.prefilterMaterial->GetId().Id].shader.
                                     Id].pipeline, 2);
+            cmd.BindVertexBuffer(staticMeshes.vertexBuffer, 0, sizeof(Vertex));
+            cmd.BindVertexBuffer(instanceBuffer, 1, sizeof(int));
+            cmd.BindIndexBuffer(staticMeshes.indexBuffer);
             cmd.DrawIndexed(36, 0, 0, 0, 6);
             cmd.EndRenderPass();
 
@@ -870,7 +878,8 @@ namespace Rendering {
         cmd.Begin();
 
         cmd.BeginRenderPass(brdfRenderPass);
-        cmd.BindPipeline(shaders[materials[request.environmentReflections.brdfMaterial->GetId().Id].shader.Id].pipeline);
+        cmd.BindPipeline(
+            shaders[materials[request.environmentReflections.brdfMaterial->GetId().Id].shader.Id].pipeline);
         cmd.DrawIndexed(6, 36, 24, 0);
         cmd.EndRenderPass();
 

@@ -68,8 +68,9 @@ float GeometrySmith(vec3 N, vec3 V, vec3 L, float roughness)
 
 vec2 IntegrateBRDF(float NdotV, float roughness)
 {
+    NdotV = clamp(NdotV, 0.0001, 1.0);
     vec3 V;
-    V.x = sqrt(1.0 - NdotV*NdotV);
+    V.x = sqrt(max(0.0, 1.0 - NdotV * NdotV));
     V.y = 0.0;
     V.z = NdotV;
 
@@ -78,7 +79,7 @@ vec2 IntegrateBRDF(float NdotV, float roughness)
 
     vec3 N = vec3(0.0, 0.0, 1.0);
 
-    const uint SAMPLE_COUNT = 1024u;
+    const uint SAMPLE_COUNT = 4096u;
     for(uint i = 0u; i < SAMPLE_COUNT; ++i)
     {
         // generates a sample vector that's biased towards the
@@ -94,7 +95,8 @@ vec2 IntegrateBRDF(float NdotV, float roughness)
         if(NdotL > 0.0)
         {
             float G = GeometrySmith(N, V, L, roughness);
-            float G_Vis = (G * VdotH) / (NdotH * NdotV);
+            float denom = max(NdotH * NdotV, 0.0001);
+            float G_Vis = (G * VdotH) / denom;
             float Fc = pow(1.0 - VdotH, 5.0);
 
             A += (1.0 - Fc) * G_Vis;
@@ -109,5 +111,6 @@ vec2 IntegrateBRDF(float NdotV, float roughness)
 void main()
 {
     vec2 integratedBRDF = IntegrateBRDF(TexCoords.x, TexCoords.y);
+//    integratedBRDF = vec2(1, 0);
     FragColor = integratedBRDF;
 }

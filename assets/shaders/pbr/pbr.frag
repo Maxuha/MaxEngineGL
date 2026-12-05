@@ -209,12 +209,13 @@ float calculateAttenuation(float distance, float range) {
 void main()
 {
     vec3 viewDir = normalize(CameraPos - FragPos);
-    vec3 viewDirTangentSpace = normalize(transpose(TBN) * viewDir);
+//    vec3 viewDirTangentSpace = normalize(transpose(TBN) * viewDir);
 //    vec2 texCoords = parallaxMapping(TexCoord, viewDirTangentSpace);
 
     vec3 albedo     = texture(albedoMap, TexCoord).rgb;
     float metallic  = texture(metallicMap, TexCoord).r;
     float roughness = texture(roughnessMap, TexCoord).r;
+  //  roughness = 0;
 //    roughness = roughness * material.roughness;
     float ao        = texture(aoMap, TexCoord).r;
 
@@ -238,7 +239,7 @@ void main()
     // Cook-Torrance BRDF
     float NDF = DistributionGGX(normal, H, roughness);
     float G   = GeometrySmith(normal, viewDir, dirLightDir, roughness);
-    vec3 F    = fresnelSchlickRoughness(clamp(dot(H, viewDir), 0.0, 1.0), F0, roughness);
+    vec3 F    = fresnelSchlick(clamp(dot(H, viewDir), 0.0, 1.0), F0);
 
     vec3 numerator    = NDF * G * F;
     float denominator = 4.0 * max(dot(normal, viewDir), 0.0) * max(dot(normal, dirLightDir), 0.0) + 0.0001; // + 0.0001 to prevent divide by zero
@@ -260,21 +261,27 @@ void main()
     // add to outgoing radiance Lo
     Lo += (kD * albedo / PI + specular) * radiance * NdotL;  // note that we already multiplied the BRDF by the Fresnel (kS) so we won't multiply by kS again
 
+    // begin indirect light
+
     vec3 irradiance = texture(irradianceMap, normal).rgb;
     vec3 diffuse = irradiance * albedo;
 
-    //roughness = 1;
-
     const float MAX_REFLECTION_LOD = 5.0;
+    vec3 F_ibl = fresnelSchlickRoughness(max(dot(normal, viewDir), 0.0), F0, roughness);
+    vec3 kD_ibl = vec3(1.0) - F_ibl;
+    kD_ibl *= 1.0 - metallic;
+    
     vec3 prefilteredColor = textureLod(prefilterMap, R, roughness * MAX_REFLECTION_LOD).rgb;
     vec2 brdf = texture(brdfLUT, vec2(max(dot(normal, viewDir), 0.0), roughness)).rg;
-    vec3 specularIndirect = prefilteredColor * (F * brdf.x + brdf.y);
+    vec3 specularIndirect = prefilteredColor * (F_ibl * brdf.x + brdf.y);
 
-    vec3 ambient = (kD * diffuse + specularIndirect) * ao;
+    vec3 ambient = (kD_ibl * diffuse + specularIndirect) * ao;
+
+    // end indirect light
 
     vec3 color = ambient + Lo;
 
-    color = color / (color + vec3(1.0));
+   //color = color / (color + vec3(1.0));
 //    color = pow(color, vec3(1.0/2.2));
 
     FragColor = vec4(color, 1.0);
