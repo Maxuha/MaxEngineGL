@@ -92,7 +92,7 @@ namespace Rendering {
     }
 
     CommandBuffer VulkanRenderDevice::AllocateCommandBuffer(const CommandBufferType type = CommandBufferType::Graphics) {
-        return CommandBuffer(2048 * 1024, type);
+        return CommandBuffer(1024 * 1024, type);
     }
 
     void VulkanRenderDevice::CreateVao(const VertexLayout layout) {
@@ -191,7 +191,7 @@ namespace Rendering {
 
         for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
             imageInfos[i].imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-            imageInfos[i].imageView = texture.ImageView;
+            imageInfos[i].imageView = texture.ImageView[0];
             imageInfos[i].sampler = texture.Sampler;
 
             descriptorWrites[i].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
@@ -404,6 +404,8 @@ namespace Rendering {
                 CommandPoolType::Compute, VK_COMMAND_BUFFER_LEVEL_PRIMARY);
         } else if (commandBuffer->GetType() == CommandBufferType::Transfer) {
             mainCommandBuffer = this->loaderCommandBuffer;
+        } else if (commandBuffer->GetType() == CommandBufferType::G) {
+            mainCommandBuffer = this->mainCommandBuffer;
         }
 
         mainCommandBuffer.Begin();
@@ -442,6 +444,7 @@ namespace Rendering {
                     VkFormat colorFormat;
                     VkFormat depthFormat;
                     uint32_t colorCount = 0;
+                    uint32_t index = cmd->mipLevel;
 
                     colorTexture = frame.ColorTexture;
 
@@ -464,7 +467,7 @@ namespace Rendering {
                     if (depthAttachmentDescription.has_value()) {
                         AttachmentDescription attachmentDescription = depthAttachmentDescription.value();
 
-                        VkImageView depthImageView = this->depthTexture.ImageView;
+                        VkImageView depthImageView = this->depthTexture.ImageView[0];
 
                         std::optional<TextureHandle> renderTargetOpt = attachmentDescription.renderTarget;
 
@@ -472,7 +475,7 @@ namespace Rendering {
                             TextureHandle renderTarget = renderTargetOpt.value();
                             const auto &depthTex = textureManager->GetTexture(renderTarget);
                             depthTexture = depthTex;
-                            depthImageView = depthTex.ImageView;
+                            depthImageView = depthTex.ImageView[0];
                             depthImage = depthTex.Image;
                             depthFormat = depthTex.Format;
 
@@ -483,7 +486,7 @@ namespace Rendering {
                     }
 
                     mainCommandBuffer.BeginRenderPass(viewport, colorAttachmentDescription, depthAttachmentDescription,
-                                                      colorTexture, depthTexture);
+                                                      colorTexture, depthTexture, index);
                     secondaryCommandBuffer.Begin(colorCount, colorFormat, depthFormat);
                     break;
                 }

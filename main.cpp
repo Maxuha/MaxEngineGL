@@ -504,7 +504,7 @@ int main() {
 
     rustediron2Material->SetTexture(4, *rustediron2DiffuseTexture);
     rustediron2Material->SetTexture(5, *rustediron2NormalTexture);
-    rustediron2Material->SetTexture(6, *weaponDiffuseTexture);
+    rustediron2Material->SetTexture(6, *rustediron2DiffuseTexture);
     rustediron2Material->SetTexture(7, *rustediron2MetallicTexture);
     rustediron2Material->SetTexture(8, *rustediron2RoughnessTexture);
     rustediron2Material->SetTexture(9, *backpackAOTexture);

@@ -45,7 +45,7 @@ std::vector<DrawCall> Scene::GetDrawCalls(const Matrix4x4 &mat) {
     for (const auto renderer : renderers) {
         Mesh* mesh = renderer->mesh.get();
 
-        if (renderer != nullptr && mesh != nullptr && renderer->material != nullptr) {
+        if (mesh != nullptr && renderer->material != nullptr) {
             bool isCulled = false;
 
             Matrix4x4 model = renderer->GetGameObject()->GetTransform()->GetWorldMatrix();

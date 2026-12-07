@@ -58,6 +58,8 @@ namespace Rendering {
 
         currentFrame = (currentFrame + 1) % frames.size();
 
+        frames[currentFrame] = frame;
+
         return frame;
     }
 

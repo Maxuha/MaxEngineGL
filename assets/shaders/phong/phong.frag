@@ -158,23 +158,22 @@ void main()
     vec3 viewDirTangentSpace = normalize(transpose(TBN) * viewDir);
     vec2 texCoords = parallaxMapping(TexCoord, viewDirTangentSpace);
 
-    float a = texture(diffuse, texCoords).a;
+    vec4 diffTex = texture(diffuse, texCoords).rgba;
 
-    if (a < 0.5) discard;
+    if (diffTex.a < 0.5) discard;
 
-    vec3 diffTex = texture(diffuse, texCoords).rgb;
     vec3 specTex = texture(specular, texCoords).rgb;
     vec3 normal = texture(normalMap, texCoords).rgb;
     normal = normal * 2.0 - 1.0;
     normal = normalize(TBN * normal);
 
     //Ambient
-    vec3 result = light.ambientLight.color * light.ambientLight.intensity * diffTex;
+    vec3 result = light.ambientLight.color * light.ambientLight.intensity * diffTex.rgb;
 
     //Directional
     vec3 dirLightDir = normalize(-light.directionalLight.direction);
     vec3 halfway = normalize(dirLightDir + viewDir);
-    vec3 dirDiffuse = calculateDiffuse(light.directionalLight.intensity, light.directionalLight.color, dirLightDir, normal, diffTex);
+    vec3 dirDiffuse = calculateDiffuse(light.directionalLight.intensity, light.directionalLight.color, dirLightDir, normal, diffTex.rgb);
     vec3 dirSpecular = calculateSpecular(light.directionalLight.intensity, light.directionalLight.color, dirLightDir, normal, halfway, specTex);
     float dirShadow = dirShadowCalculation(FragPosLightSpace, normal, dirLightDir);
 
@@ -191,7 +190,7 @@ void main()
         float attenuation = calculateAttenuation(distance, light.pointLight[i].range);
         if (attenuation <= 0.0) continue;
 
-        vec3 diff = calculateDiffuse(light.pointLight[i].intensity, light.pointLight[i].color, lightDir, normal, diffTex);
+        vec3 diff = calculateDiffuse(light.pointLight[i].intensity, light.pointLight[i].color, lightDir, normal, diffTex.rgb);
         vec3 spec = calculateSpecular(light.pointLight[i].intensity, light.pointLight[i].color, lightDir, normal, viewDir, specTex);
 
         result += (diff + spec) * attenuation;
@@ -220,7 +219,7 @@ void main()
         vec3 lightColor = light.spotLight[i].colorIntensity.xyz;
         float lightIntensity = light.spotLight[i].colorIntensity.w;
 
-        vec3 diff = calculateDiffuse(lightIntensity, lightColor, lightDir, normal, diffTex);
+        vec3 diff = calculateDiffuse(lightIntensity, lightColor, lightDir, normal, diffTex.rgb);
         vec3 spec = calculateSpecular(lightIntensity, lightColor, lightDir, normal, viewDir, specTex);
 
         result += (diff + spec) * (attenuation * intensity);

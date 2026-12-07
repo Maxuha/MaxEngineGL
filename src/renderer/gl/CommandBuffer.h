@@ -104,6 +104,7 @@ namespace Rendering {
     };
 
     enum class CommandBufferType {
+        G,
         Graphics,
         Compute,
         Transfer

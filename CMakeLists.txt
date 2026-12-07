@@ -172,7 +172,6 @@ add_executable(MaxEngine main.cpp include/glad.c
         src/renderer/gl/model/TextureData.h
         src/renderer/gl/CommandBuffer.cpp
         src/renderer/gl/CommandBuffer.h
-        src/renderer/domain/IGLTexture.h
         src/IO/model/TextureAsset.h
         src/IWindow.h
         src/renderer/domain/struct/RenderConfig.h

@@ -232,6 +232,7 @@ void main()
 
     //Directional
     vec3 dirLightDir = normalize(-light.directionalLight.direction);
+    float dirShadow = dirShadowCalculation(FragPosLightSpace, normal, dirLightDir);
 
     vec3 H = normalize(viewDir + dirLightDir);
     vec3 radiance = light.directionalLight.intensity * light.directionalLight.color;
@@ -260,6 +261,14 @@ void main()
 
     // add to outgoing radiance Lo
     Lo += (kD * albedo / PI + specular) * radiance * NdotL;  // note that we already multiplied the BRDF by the Fresnel (kS) so we won't multiply by kS again
+
+    // end direct light
+
+    // begin shadow
+
+    Lo *= dirShadow;
+
+    // end shadow
 
     // begin indirect light
 

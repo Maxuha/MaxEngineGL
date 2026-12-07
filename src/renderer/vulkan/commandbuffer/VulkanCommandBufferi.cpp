@@ -49,7 +49,7 @@ namespace Rendering {
 
     void VulkanCommandBufferi::BeginRenderPass(const Rect viewport, std::optional<AttachmentDescription> color,
                                                std::optional<AttachmentDescription> depth, VulkanTexture &colorTexture,
-                                               VulkanTexture &depthTexture) {
+                                               VulkanTexture &depthTexture, uint32_t index) {
         std::vector<VkRenderingAttachmentInfo> colorAttachments;
         VkRenderingAttachmentInfo depthAttachment;
 
@@ -57,7 +57,7 @@ namespace Rendering {
             AttachmentDescription attachmentDescription = color.value();
 
             VkRenderingAttachmentInfo colorAttachment = CreateAttachmentInfo(
-                attachmentDescription, colorTexture.ImageView);
+                attachmentDescription, colorTexture.ImageView[index]);
 
             colorAttachments.push_back(colorAttachment);
         }
@@ -65,7 +65,7 @@ namespace Rendering {
         if (depth.has_value()) {
             AttachmentDescription attachmentDescription = depth.value();
 
-            depthAttachment = CreateAttachmentInfo(attachmentDescription, depthTexture.ImageView);
+            depthAttachment = CreateAttachmentInfo(attachmentDescription, depthTexture.ImageView[index]);
         }
 
         uint32_t layerCount = 1;

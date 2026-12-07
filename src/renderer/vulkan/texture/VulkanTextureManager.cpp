@@ -21,7 +21,9 @@ namespace Rendering {
 
     VulkanTextureManager::~VulkanTextureManager() {
         for (const auto texture: textures) {
-            vkDestroyImageView(device.GetDevice(), texture.ImageView, nullptr);
+            for (const auto imageView: texture.ImageView) {
+                vkDestroyImageView(device.GetDevice(), imageView, nullptr);
+            }
             vkDestroyImage(device.GetDevice(), texture.Image, nullptr);
             vkFreeMemory(device.GetDevice(), texture.DeviceMemory, nullptr);
             vkDestroySampler(device.GetDevice(), texture.Sampler, nullptr);
@@ -114,11 +116,17 @@ namespace Rendering {
 
         VulkanTexture texture;
         texture.Image = textureImage;
-        texture.ImageView = CreateImageView(textureImage, format, aspectFlags, type);
+
+        texture.ImageView.reserve(mipLevels);
+
+        for (uint32_t i = 0; i < mipLevels; i++) {
+            texture.ImageView.push_back(CreateImageView(textureImage, format, aspectFlags, type));
+        }
+
         texture.Sampler = CreateSampler(device);
         texture.Width = width;
         texture.Height = height;
-        texture.MipLevels = 1;
+        texture.MipLevels = mipLevels;
         texture.Format = format;
         texture.Type = type;
 

@@ -43,7 +43,8 @@ namespace Rendering {
             std::optional<AttachmentDescription> color,
             std::optional<AttachmentDescription> depth,
             VulkanTexture& colorTexture,
-            VulkanTexture& depthTexture
+            VulkanTexture& depthTexture,
+            uint32_t index
             );
 
         void BindPipeline(const VulkanPipeline &pipeline) const;

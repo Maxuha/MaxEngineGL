@@ -13,7 +13,7 @@
 namespace Rendering {
     struct VulkanTexture {
         VkImage Image;
-        VkImageView ImageView;
+        std::vector<VkImageView> ImageView;
         VkDeviceMemory DeviceMemory;
         VkSampler Sampler;
         uint32_t Width;
