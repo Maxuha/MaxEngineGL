@@ -27,12 +27,13 @@ namespace Rendering {
 
         OGLBuffer buffer;
         buffer.glId = glId;
+        buffer.type = MapGLBufferTarget(desc.usage);
 
         buffers.push_back(std::move(buffer));
         return id;
     }
 
-    void OGLVertexBufferManager::UpdateUniformBuffer(const BufferHandle handle, const void *data, const size_t offset, const size_t size) {
+    void OGLVertexBufferManager::UpdateBuffer(const BufferHandle handle, const void *data, const size_t offset, const size_t size) {
         const OGLBuffer& buffer = GetBuffer(handle);
 
         glNamedBufferSubData(buffer.glId, static_cast<GLintptr>(offset), static_cast<GLsizeiptr>(size), data);

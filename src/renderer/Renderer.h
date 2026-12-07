@@ -130,8 +130,10 @@ namespace Rendering {
 
         CameraRenderData lightSpace;
 
-        ResourceSetLayoutHandle cameraAndLightSetLayout{};
-        ResourceSetLayoutHandle modelSetLayout{};
+        ResourceSetLayoutHandle cameraSetLayout{};
+
+        ResourceSetLayoutHandle lightModelSetLayout{};
+
         PipelineLayoutHandle mainPipelineLayout{};
 
         ResourceSetLayoutHandle cameraBoxLayout{};
@@ -139,7 +141,6 @@ namespace Rendering {
         BufferHandle cameraBoxBuffer{};
 
         BufferHandle modelBuffer{};
-        ResourceSetHandle modelResourceSet{};
         uint32_t indexMesh = 0;
         StaticMeshes staticMeshes;
 

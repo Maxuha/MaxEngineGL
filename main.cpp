@@ -432,8 +432,8 @@ int main() {
     skyboxMaterial->SetTexture(3, *skybox);
     reflactionMaterial->SetTexture(3, *skybox);
     refractionMaterial->SetTexture(3, *skybox);
-    irradianceMaterial->SetTexture(1, *skybox);
-    prefilterMaterial->SetTexture(1, *skybox);
+    irradianceMaterial->SetTexture(4, *skybox);
+    prefilterMaterial->SetTexture(4, *skybox);
 
     houseModel->materials[0].SetTexture(4, *houseTexture2);
     houseModel->materials[1].SetTexture(4, *houseTexture1);
@@ -509,12 +509,6 @@ int main() {
     rustediron2Material->SetTexture(8, *rustediron2RoughnessTexture);
     rustediron2Material->SetTexture(9, *backpackAOTexture);
 
-    // rustediron2Material->SetProperty("material.shininess", 32.0f);
-    // rustediron2Material->SetProperty("material.albedo", Vector3(1.0f, 1.0f, 1.0f));
-    // rustediron2Material->SetProperty("material.metallic", 0.5f);
-    // rustediron2Material->SetProperty("material.roughness", 0.3f);
-    // rustediron2Material->SetProperty("material.ao", 1.0f);
-
     const auto lightFactory = new LightFactory();
 
     GameObject *ambientLight = lightFactory->SpawnAmbientLight();
@@ -560,19 +554,6 @@ int main() {
     lamp3->GetComponent<Transform>()->rotation = Quaternion::FromEulerAngles(0, 0, 0);
     lamp3->GetComponent<PointLight>()->intensity = 4.0f;
     lamp3->GetComponent<PointLight>()->SetRange(10.0f);
-
-    Rendering::DrawCall draw_call = Rendering::DrawCall{
-        ._mesh = irredianceCube->GetComponent<MeshRenderer>()->mesh.get(),
-        .material = irredianceCube->GetComponent<MeshRenderer>()->material, .transform = irredianceCube->GetTransform()
-    };
-    Rendering::DrawCall prefilter_draw_call = Rendering::DrawCall{
-        ._mesh = prefilterCube->GetComponent<MeshRenderer>()->mesh.get(),
-        .material = prefilterCube->GetComponent<MeshRenderer>()->material, .transform = prefilterCube->GetTransform()
-    };
-    Rendering::DrawCall brdf_draw_call = Rendering::DrawCall{
-        ._mesh = brdfPlane->GetComponent<MeshRenderer>()->mesh.get(),
-        .material = brdfPlane->GetComponent<MeshRenderer>()->material, .transform = brdfPlane->GetTransform()
-    };
 
     Rendering::BakeRequest bakeRequest;
     bakeRequest.skyboxMaterial = skyboxMaterial;

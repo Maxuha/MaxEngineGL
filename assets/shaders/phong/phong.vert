@@ -27,21 +27,21 @@ struct SpotLight {
     vec4 coneAngle;
 };
 
-layout(set = 0, binding = 0) uniform Camera {
+layout(set = 1, binding = 2) uniform Camera {
     mat4 view;
     mat4 proj;
     vec4 position;
 } camera;
 
 
-layout (set = 0, binding = 1, std140) uniform LightsBlock {
+layout (set = 0, binding = 0, std140) uniform LightsBlock {
     AmbientLight ambientLight;
     DirectionalLight directionalLight;
     PointLight pointLight[8];
     SpotLight spotLight[8];
 } light;
 
-layout(set = 1, binding = 2) readonly buffer Model {
+layout(set = 0, binding = 1) readonly buffer Model {
     mat4 position[];
 } model;
 

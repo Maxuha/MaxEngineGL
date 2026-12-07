@@ -165,50 +165,50 @@ namespace Rendering {
 
         // resource set layouts for cameras and lights set = 0 binding = 0 for camera, and binding = 1 for light
 
-        ResourceSetLayoutDesc cameraAndLightLayout;
-        cameraAndLightLayout.set_index = 0;
-
-        ResourceBindingDesc binding_camera;
-        binding_camera.binding_slot = 0;
-        binding_camera.type = ResourceType::UniformBuffer;
-        binding_camera.stage_flags = ShaderStageFlags::Vertex;
-        binding_camera.count = 1;
+        ResourceSetLayoutDesc lightLayout;
+        lightLayout.set_index = 0;
 
         ResourceBindingDesc binding_light;
-        binding_light.binding_slot = 1;
+        binding_light.binding_slot = 0;
         binding_light.type = ResourceType::UniformBuffer;
-        binding_light.stage_flags = ShaderStageFlags::Fragment;
+        binding_light.stage_flags = ShaderStageFlags::Vertex | ShaderStageFlags::Fragment;
         binding_light.count = 1;
 
-        cameraAndLightLayout.bindings.push_back(binding_camera);
-        cameraAndLightLayout.bindings.push_back(binding_light);
-
-        cameraAndLightSetLayout = renderDevice->CreateResourceSetLayout(cameraAndLightLayout);
-
-        ResourceSetLayoutDesc modelSetLayoutDesc;
-        modelSetLayoutDesc.set_index = 1;
-
         ResourceBindingDesc binding_model;
-        binding_model.binding_slot = 2;
+        binding_model.binding_slot = 1;
         binding_model.type = ResourceType::StorageBuffer;
         binding_model.stage_flags = ShaderStageFlags::Vertex;
         binding_model.count = 1;
 
-        modelSetLayoutDesc.bindings.push_back(binding_model);
+        lightLayout.bindings.push_back(binding_light);
+        lightLayout.bindings.push_back(binding_model);
 
-        modelSetLayout = renderDevice->CreateResourceSetLayout(modelSetLayoutDesc);
+        lightModelSetLayout = renderDevice->CreateResourceSetLayout(lightLayout);
+
+        ResourceSetLayoutDesc cameraLayout;
+        cameraLayout.set_index = 1;
+
+        ResourceBindingDesc binding_camera;
+        binding_camera.binding_slot = 2;
+        binding_camera.type = ResourceType::UniformBuffer;
+        binding_camera.stage_flags = ShaderStageFlags::Vertex;
+        binding_camera.count = 1;
+
+        cameraLayout.bindings.push_back(binding_camera);
+
+        cameraSetLayout = renderDevice->CreateResourceSetLayout(cameraLayout);
 
         std::vector<ResourceSetLayoutHandle> resourceSetLayouts;
-        resourceSetLayouts.push_back(cameraAndLightSetLayout);
-        resourceSetLayouts.push_back(modelSetLayout);
+        resourceSetLayouts.push_back(lightModelSetLayout);
+        resourceSetLayouts.push_back(cameraSetLayout);
 
         mainPipelineLayout = renderDevice->CreatePipelineLayout(resourceSetLayouts);
 
         ResourceSetLayoutDesc cameraBoxLayoutDesc;
-        cameraBoxLayoutDesc.set_index = 0;
+        cameraBoxLayoutDesc.set_index = 1;
 
         ResourceBindingDesc bindingCameraBox;
-        bindingCameraBox.binding_slot = 0;
+        bindingCameraBox.binding_slot = 2;
         bindingCameraBox.type = ResourceType::UniformBuffer;
         bindingCameraBox.stage_flags = ShaderStageFlags::Vertex;
         bindingCameraBox.count = 1;
@@ -223,7 +223,26 @@ namespace Rendering {
         cameraBufferDesc.usage = BufferUsage::Uniform;
         cameraBufferDesc.isDynamic = true;
         cameraBoxBuffer = renderDevice->CreateBuffer(cameraBufferDesc);
-        renderDevice->UpdateResourceSet(cameraBoxResourceSet, 0, cameraBoxBuffer);
+        renderDevice->UpdateResourceSet(cameraBoxResourceSet, 2, cameraBoxBuffer);
+
+        // Setup lights
+        BufferDesc lightBuffer;
+        lightBuffer.size = sizeof(LightData);
+        lightBuffer.usage = BufferUsage::Uniform;
+        lightBuffer.isDynamic = true;
+
+        lightRenderData.buffer = renderDevice->CreateBuffer(lightBuffer);
+        lightRenderData.resourceSet = renderDevice->CreateResourceSet(lightModelSetLayout);
+        renderDevice->UpdateResourceSet(lightRenderData.resourceSet, 0, lightRenderData.buffer);
+
+        BufferDesc cameraBuffer;
+        cameraBuffer.size = sizeof(CameraBuffer);
+        cameraBuffer.usage = BufferUsage::Uniform;
+        cameraBuffer.isDynamic = true;
+
+        lightSpace.ViewProjectionBuffer = renderDevice->CreateBuffer(cameraBuffer);
+        lightSpace.ResourceSet = renderDevice->CreateResourceSet(cameraSetLayout);
+        renderDevice->UpdateResourceSet(lightSpace.ResourceSet, 2, lightSpace.ViewProjectionBuffer);
 
         // Setup model
         BufferDesc modelBufferDesc;
@@ -232,8 +251,7 @@ namespace Rendering {
         modelBufferDesc.isDynamic = true;
 
         modelBuffer = renderDevice->CreateBuffer(modelBufferDesc);
-        modelResourceSet = renderDevice->CreateResourceSet(modelSetLayout);
-        renderDevice->UpdateResourceSet(modelResourceSet, 2, modelBuffer);
+        renderDevice->UpdateResourceSet(lightRenderData.resourceSet, 1, modelBuffer);
 
         // Setup static meshes
 
@@ -277,24 +295,10 @@ namespace Rendering {
 
         CameraRenderData camera;
         camera.ViewProjectionBuffer = renderDevice->CreateBuffer(cameraBuffer);
-        camera.ResourceSet = renderDevice->CreateResourceSet(cameraAndLightSetLayout);
-        renderDevice->UpdateResourceSet(camera.ResourceSet, 0, camera.ViewProjectionBuffer);
+        camera.ResourceSet = renderDevice->CreateResourceSet(cameraSetLayout);
+        renderDevice->UpdateResourceSet(camera.ResourceSet, 2, camera.ViewProjectionBuffer);
 
         cameras.push_back(camera);
-
-        // Setup lights
-        BufferDesc lightBuffer;
-        lightBuffer.size = sizeof(LightData);
-        lightBuffer.usage = BufferUsage::Uniform;
-        lightBuffer.isDynamic = true;
-
-        lightRenderData.buffer = renderDevice->CreateBuffer(lightBuffer);
-        lightRenderData.resourceSet = camera.ResourceSet;
-        renderDevice->UpdateResourceSet(lightRenderData.resourceSet, 1, lightRenderData.buffer);
-
-        lightSpace.ViewProjectionBuffer = renderDevice->CreateBuffer(cameraBuffer);
-        lightSpace.ResourceSet = renderDevice->CreateResourceSet(cameraAndLightSetLayout);
-        renderDevice->UpdateResourceSet(lightSpace.ResourceSet, 0, lightSpace.ViewProjectionBuffer);
 
         const auto cameraRender = new CameraRender();
         cameraRender->handle = CameraHandle{.Id = cameras.size() - 1};
@@ -600,8 +604,8 @@ namespace Rendering {
 
         cmd.BeginRenderPass(renderPassesDesc[1]);
         cmd.BindPipeline(shaders[depthShader->GetHandle().Id].pipeline);
-        cmd.BindResourceSet(lightSpace.ResourceSet, mainPipelineLayout, 0);
-        cmd.BindResourceSet(modelResourceSet, mainPipelineLayout, 1, 0);
+        cmd.BindResourceSet(lightSpace.ResourceSet, mainPipelineLayout, 1);
+        cmd.BindResourceSet(lightRenderData.resourceSet, mainPipelineLayout, 0);
         cmd.BindVertexBuffer(staticMeshes.vertexBuffer, 0, sizeof(Vertex));
         cmd.BindIndexBuffer(staticMeshes.indexBuffer);
 
@@ -620,7 +624,7 @@ namespace Rendering {
         drawCalls = scene.GetDrawCalls(cameraVP);
         std::unordered_map<Material *, DrawCall> _materialsGrouped;
 
-        std::cout << "DrawCalls: " << drawCalls.size() << std::endl;
+        //std::cout << "DrawCalls: " << drawCalls.size() << std::endl;
 
         for (const auto drawCall: drawCalls) {
             ModelBuffer modelBuffer;
@@ -651,7 +655,10 @@ namespace Rendering {
                              sizeof(CameraBuffer));
 
         cmd.BeginRenderPass(renderPassesDesc[0]);
-        cmd.BindResourceSet(cameras[activeCamera->GetHandle().Id].ResourceSet, mainPipelineLayout, 0);
+        cmd.BindResourceSet(lightRenderData.resourceSet, mainPipelineLayout, 0);
+        cmd.BindResourceSet(cameras[activeCamera->GetHandle().Id].ResourceSet, mainPipelineLayout, 1);
+        cmd.BindVertexBuffer(staticMeshes.vertexBuffer, 0, sizeof(Vertex));
+        cmd.BindIndexBuffer(staticMeshes.indexBuffer);
 
         std::ranges::sort(drawCalls, [](const DrawCall &a, const DrawCall &b) {
             return a.material->GetMaterialHandle().Id < b.material->GetMaterialHandle().Id;
@@ -688,7 +695,7 @@ namespace Rendering {
         cmd.End();
 
         uploadCommandBuffer.End();
-       // renderDevice->SubmitCommandBuffer(&uploadCommandBuffer);
+        //renderDevice->SubmitCommandBuffer(&uploadCommandBuffer);
         renderDevice->SubmitCommandBuffer(&cmd);
     }
 
@@ -808,13 +815,13 @@ namespace Rendering {
         uploadCommandBuffer.End();
         renderDevice->SubmitCommandBuffer(&uploadCommandBuffer);
 
-        // irradiance
+        // // irradiance
         cmd.BeginRenderPass(irradianceRenderPass);
         cmd.BindPipeline(
             shaders[materials[request.environmentLighting.irradianceMaterial->GetId().Id].shader.Id].pipeline);
         cmd.BindResourceSet(cameraBoxResourceSet,
                             shaders[materials[request.environmentLighting.irradianceMaterial->GetId().Id].shader.Id].
-                            pipeline, 0);
+                            pipeline, 1);
         cmd.BindResourceSet(materials[request.environmentLighting.irradianceMaterial->GetId().Id].resourceSet,
                             shaders[materials[request.environmentLighting.irradianceMaterial->GetId().Id].shader.Id].
                             pipeline, 2);
@@ -848,7 +855,7 @@ namespace Rendering {
                  shaders[materials[request.environmentReflections.prefilterMaterial->GetId().Id].shader.Id].pipeline);
              cmd.BindResourceSet(cameraBoxResourceSet,
                                  shaders[materials[request.environmentReflections.prefilterMaterial->GetId().Id].shader.
-                                     Id].pipeline, 0);
+                                     Id].pipeline, 1);
              cmd.BindResourceSet(materials[request.environmentReflections.prefilterMaterial->GetId().Id].resourceSet,
                                  shaders[materials[request.environmentReflections.prefilterMaterial->GetId().Id].shader.
                                      Id].pipeline, 2);

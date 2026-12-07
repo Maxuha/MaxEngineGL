@@ -13,9 +13,10 @@
 ShaderImporter::~ShaderImporter() {
 }
 
-Shader* ShaderImporter::Import(const std::string &shaderName, const std::unordered_map<std::string, std::string>& params) {
+Shader *ShaderImporter::Import(const std::string &shaderName,
+                               const std::unordered_map<std::string, std::string> &params) {
     const std::vector<char> vSPV = FileReader::ReadFileBytes(
-     std::string(ASSETS_ROOT) + "/shaders/" + shaderName + "-v" + ".spv");
+        std::string(ASSETS_ROOT) + "/shaders/" + shaderName + "-v" + ".spv");
     const std::vector<char> fSPV = FileReader::ReadFileBytes(
         std::string(ASSETS_ROOT) + "/shaders/" + shaderName + "-f" + ".spv");
 
@@ -55,11 +56,11 @@ Shader* ShaderImporter::Import(const std::string &shaderName, const std::unorder
     return shader;
 }
 
-void ShaderImporter::reflectShader(ShaderDesc& desc) {
-    const std::vector<char>& vCode = desc.vertexCode;
-    const std::vector<char>& fCode = desc.fragmentCode;
+void ShaderImporter::reflectShader(ShaderDesc &desc) {
+    const std::vector<char> &vCode = desc.vertexCode;
+    const std::vector<char> &fCode = desc.fragmentCode;
 
-    std::unordered_map<uint32_t, std::unordered_map<uint32_t, Rendering::ResourceBindingDesc>> aggregatedSets;
+    std::unordered_map<uint32_t, std::unordered_map<uint32_t, Rendering::ResourceBindingDesc> > aggregatedSets;
 
     if (!vCode.empty()) {
         reflectStage(vCode, Rendering::ShaderStageFlags::Vertex, aggregatedSets);
@@ -76,21 +77,23 @@ void ShaderImporter::reflectShader(ShaderDesc& desc) {
 
     desc.resourceSetLayouts.resize(maxSetIndex + 1);
 
-    for (auto& [setIndex, bindingsMap] : aggregatedSets) {
-        Rendering::ResourceSetLayoutDesc& layout = desc.resourceSetLayouts[setIndex]; // ????????? ?????
+    for (auto &[setIndex, bindingsMap]: aggregatedSets) {
+        Rendering::ResourceSetLayoutDesc &layout = desc.resourceSetLayouts[setIndex];
         layout.set_index = setIndex;
         for (auto &bindingDesc: bindingsMap | std::views::values) {
             layout.bindings.push_back(bindingDesc);
         }
 
-        std::ranges::sort(layout.bindings, [](const Rendering::ResourceBindingDesc& a, const Rendering::ResourceBindingDesc& b) {
-            return a.binding_slot < b.binding_slot;
-        });
+        std::ranges::sort(layout.bindings,
+                          [](const Rendering::ResourceBindingDesc &a, const Rendering::ResourceBindingDesc &b) {
+                              return a.binding_slot < b.binding_slot;
+                          });
     }
 }
 
 void ShaderImporter::reflectStage(const std::vector<char> &code, const Rendering::ShaderStageFlags stage,
-                                  std::unordered_map<uint32_t, std::unordered_map<uint32_t, Rendering::ResourceBindingDesc>> &aggregatedSets) {
+                                  std::unordered_map<uint32_t, std::unordered_map<uint32_t,
+                                      Rendering::ResourceBindingDesc> > &aggregatedSets) {
     SpvReflectShaderModule module;
     SpvReflectResult result = spvReflectCreateShaderModule(code.size(), code.data(), &module);
 
@@ -101,10 +104,10 @@ void ShaderImporter::reflectStage(const std::vector<char> &code, const Rendering
     uint32_t descriptorCount = 0;
     spvReflectEnumerateDescriptorBindings(&module, &descriptorCount, nullptr);
 
-    std::vector<SpvReflectDescriptorBinding*> bindings(descriptorCount);
+    std::vector<SpvReflectDescriptorBinding *> bindings(descriptorCount);
     spvReflectEnumerateDescriptorBindings(&module, &descriptorCount, bindings.data());
 
-    for (const auto* b : bindings) {
+    for (const auto *b: bindings) {
         uint32_t setIdx = b->set;
         uint32_t bindingSlot = b->binding;
 
@@ -115,11 +118,6 @@ void ShaderImporter::reflectStage(const std::vector<char> &code, const Rendering
             bindingDesc.binding_slot = bindingSlot;
             bindingDesc.type = MapDescriptorType(b->descriptor_type);
             bindingDesc.stage_flags = stage;
-            //todo remove
-            if (bindingSlot == 2) {
-                // bindingDesc.is_dynamic = true;
-                bindingDesc.type = Rendering::ResourceType::StorageBuffer;
-            }
 
             uint32_t count = 1;
             for (uint32_t i = 0; i < b->array.dims_count; ++i) {
@@ -139,9 +137,18 @@ Rendering::ResourceType ShaderImporter::MapDescriptorType(const SpvReflectDescri
         case SPV_REFLECT_DESCRIPTOR_TYPE_UNIFORM_BUFFER:
         case SPV_REFLECT_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC:
             return Rendering::ResourceType::UniformBuffer;
+
+        case SPV_REFLECT_DESCRIPTOR_TYPE_STORAGE_BUFFER:
+        case SPV_REFLECT_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC:
+            return Rendering::ResourceType::StorageBuffer;
+
         case SPV_REFLECT_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER:
         case SPV_REFLECT_DESCRIPTOR_TYPE_SAMPLED_IMAGE:
             return Rendering::ResourceType::SampledImage;
+
+        case SPV_REFLECT_DESCRIPTOR_TYPE_STORAGE_IMAGE:
+            return Rendering::ResourceType::StorageImage;
+
         default:
             return Rendering::ResourceType::UniformBuffer;
     }

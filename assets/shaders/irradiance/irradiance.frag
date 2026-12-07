@@ -1,6 +1,6 @@
 #version 460
 
-layout(set = 2, binding = 1) uniform samplerCube envMap;
+layout(set = 2, binding = 4) uniform samplerCube envMap;
 
 layout (location = 0) in vec3 FragPos;
 

@@ -27,7 +27,7 @@ struct SpotLight {
     vec4 coneAngle;
 };
 
-layout (set = 0, binding = 1, std140) uniform LightsBlock {
+layout (set = 0, binding = 0) uniform LightsBlock {
     AmbientLight ambientLight;
     DirectionalLight directionalLight;
     PointLight pointLight[8];

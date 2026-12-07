@@ -233,7 +233,7 @@ namespace Rendering {
     }
 
     void OGLRenderDevice::UpdateBuffer(const BufferHandle id, const void *data, const int offset, const int size) {
-        bufferManager->UpdateUniformBuffer(id, data, offset, size);
+        bufferManager->UpdateBuffer(id, data, offset, size);
     }
 
     void OGLRenderDevice::DestroyBuffer(const BufferHandle id) {
@@ -420,27 +420,17 @@ namespace Rendering {
                     OGLResourceSet resourceSet = descriptorSetManager->GetResourceSet(cmd->resourceId);
 
                     for (auto item: resourceSet.items) {
-                        glBindTextureUnit(item.binding, 0);
+                        // unbind all texture units
+                        glBindTextureUnit(item.GetBinding(), 0);
 
-                        //TODO Remove it
-                        if (item.bufferHandle.Id == 9999999 && item.textureHandle.Id == 9999999) continue;
-
-                        if (item.textureHandle.Id != 9999999) {
-                            OGLTexture cubemap = textureManager->GetTexture(item.textureHandle);
-                            glBindTextureUnit(item.binding, cubemap.Id);
-                            continue;
-                        }
+                        if (!item.isValid()) continue;
 
                         if (item.IsBuffer()) {
-                            OGLBuffer &buffer = bufferManager->GetBuffer(item.bufferHandle);
-                            if (item.binding == 2) {
-                                glBindBufferBase(GL_SHADER_STORAGE_BUFFER, item.binding, buffer.glId);
-                            } else {
-                                glBindBufferBase(GL_UNIFORM_BUFFER, item.binding, buffer.glId);
-                            }
+                            OGLBuffer &buffer = bufferManager->GetBuffer(item.GetBufferHandle());
+                            glBindBufferBase(buffer.type, item.GetBinding(), buffer.glId);
                         } else {
-                            OGLTexture texture = textureManager->GetTexture(item.textureHandle);
-                            glBindTextureUnit(item.binding, texture.Id);
+                            OGLTexture texture = textureManager->GetTexture(item.GetTextureHandle());
+                            glBindTextureUnit(item.GetBinding(), texture.Id);
                         }
                     }
                     break;

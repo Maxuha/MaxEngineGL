@@ -175,53 +175,61 @@ void AssimpImporter::ProcessMaterial(const aiMaterial *mat, Model* model) {
     const std::vector<char> fSPV = FileReader::ReadFileBytes(
         std::string(ASSETS_ROOT) + "/shaders/phong/" + "phong-f" + ".spv");
 
-    ResourceSetLayoutDesc layout_0;
-    layout_0.set_index = 0;
+    ResourceSetLayoutDesc lightModelLayout;
+    lightModelLayout.set_index = 0;
 
-    ResourceBindingDesc binding_0;
-    binding_0.binding_slot = 0;
-    binding_0.type = ResourceType::UniformBuffer;
-    binding_0.stage_flags = ShaderStageFlags::Vertex;
-    binding_0.count = 1;
+    ResourceBindingDesc lightBinding;
+    lightBinding.binding_slot = 0;
+    lightBinding.type = ResourceType::UniformBuffer;
+    lightBinding.stage_flags = ShaderStageFlags::Vertex | ShaderStageFlags::Fragment;
+    lightBinding.count = 1;
+
+    ResourceBindingDesc modelBinding;
+    modelBinding.binding_slot = 1;
+    modelBinding.type = ResourceType::StorageBuffer;
+    modelBinding.stage_flags = ShaderStageFlags::Vertex;
+    modelBinding.count = 1;
+
+    lightModelLayout.bindings.push_back(lightBinding);
+    lightModelLayout.bindings.push_back(modelBinding);
+
+    ResourceSetLayoutDesc cameraLayout;
+    cameraLayout.set_index = 1;
+
+    ResourceBindingDesc cameraBinding;
+    cameraBinding.binding_slot = 2;
+    cameraBinding.type = ResourceType::UniformBuffer;
+    cameraBinding.stage_flags = ShaderStageFlags::Vertex;
+    cameraBinding.count = 1;
+
+    cameraLayout.bindings.push_back(cameraBinding);
+
+    ResourceSetLayoutDesc materialLayout;
+    materialLayout.set_index = 2;
 
     ResourceBindingDesc binding_3;
-    binding_3.binding_slot = 1;
+    binding_3.binding_slot = 3;
     binding_3.type = ResourceType::UniformBuffer;
-    binding_3.stage_flags = ShaderStageFlags::Fragment | ShaderStageFlags::Vertex;
+    binding_3.stage_flags = ShaderStageFlags::Fragment;
     binding_3.count = 1;
 
-    layout_0.bindings.push_back(binding_0);
-    layout_0.bindings.push_back(binding_3);
-
-    ResourceSetLayoutDesc layout_1;
-    layout_1.set_index = 1;
-
-    ResourceBindingDesc binding_1;
-    binding_1.binding_slot = 2;
-    binding_1.type = ResourceType::StorageBuffer;
-    binding_1.stage_flags = ShaderStageFlags::Vertex;
-    binding_1.count = 1;
-
-    layout_1.bindings.push_back(binding_1);
-
-    ResourceSetLayoutDesc layout_2;
-    layout_2.set_index = 2;
-
-    ResourceBindingDesc binding_2;
-    binding_2.binding_slot = 4;
-    binding_2.type = ResourceType::SampledImage;
-    binding_2.stage_flags = ShaderStageFlags::Fragment;
-    binding_2.count = 1;
-
-    layout_2.bindings.push_back(binding_2);
+    materialLayout.bindings.push_back(binding_3);
 
     ResourceBindingDesc binding_4;
-    binding_4.binding_slot = 5;
+    binding_4.binding_slot = 4;
     binding_4.type = ResourceType::SampledImage;
     binding_4.stage_flags = ShaderStageFlags::Fragment;
     binding_4.count = 1;
 
-    layout_2.bindings.push_back(binding_4);
+    materialLayout.bindings.push_back(binding_4);
+
+    ResourceBindingDesc binding_5;
+    binding_5.binding_slot = 5;
+    binding_5.type = ResourceType::SampledImage;
+    binding_5.stage_flags = ShaderStageFlags::Fragment;
+    binding_5.count = 1;
+
+    materialLayout.bindings.push_back(binding_5);
 
     ResourceBindingDesc binding_6;
     binding_6.binding_slot = 6;
@@ -229,7 +237,7 @@ void AssimpImporter::ProcessMaterial(const aiMaterial *mat, Model* model) {
     binding_6.stage_flags = ShaderStageFlags::Fragment;
     binding_6.count = 1;
 
-    layout_2.bindings.push_back(binding_6);
+    materialLayout.bindings.push_back(binding_6);
 
     ResourceBindingDesc binding_7;
     binding_7.binding_slot = 7;
@@ -237,7 +245,7 @@ void AssimpImporter::ProcessMaterial(const aiMaterial *mat, Model* model) {
     binding_7.stage_flags = ShaderStageFlags::Fragment;
     binding_7.count = 1;
 
-    layout_2.bindings.push_back(binding_7);
+    materialLayout.bindings.push_back(binding_7);
 
     ResourceBindingDesc binding_8;
     binding_8.binding_slot = 8;
@@ -245,22 +253,14 @@ void AssimpImporter::ProcessMaterial(const aiMaterial *mat, Model* model) {
     binding_8.stage_flags = ShaderStageFlags::Fragment;
     binding_8.count = 1;
 
-    layout_2.bindings.push_back(binding_8);
-
-    ResourceBindingDesc binding_5;
-    binding_5.binding_slot = 3;
-    binding_5.type = ResourceType::UniformBuffer;
-    binding_5.stage_flags = ShaderStageFlags::Fragment;
-    binding_5.count = 1;
-
-    layout_2.bindings.push_back(binding_5);
+    materialLayout.bindings.push_back(binding_8);
 
     ShaderDesc desc;
     desc.vertexCode = vSPV;
     desc.fragmentCode = fSPV;
-    desc.resourceSetLayouts.push_back(layout_0);
-    desc.resourceSetLayouts.push_back(layout_1);
-    desc.resourceSetLayouts.push_back(layout_2);
+    desc.resourceSetLayouts.push_back(lightModelLayout);
+    desc.resourceSetLayouts.push_back(cameraLayout);
+    desc.resourceSetLayouts.push_back(materialLayout);
     desc.RenderFace = RenderFace::Both;
 
     const auto mainShader = new Shader(vSPV, fSPV, desc);
